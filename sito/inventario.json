@@ -1,0 +1,798 @@
+{
+ "aggiornato": "2026-12-09",
+ "nota_quote": "Pianta: x, y, w, h (o d) in mm, vista dall'alto. Altezza: z è la base della parte rispetto alla faccia superiore della scheda (negativo = sotto), hz è l'altezza. zplate è l'altezza della faccia superiore della scheda sopra la basetta; se manca, la parte più bassa appoggia sulla basetta. Le altezze sono stimate dove i file non le danno.",
+ "componenti": [
+  {
+   "id": "encoder",
+   "nome": "Encoder rotativo",
+   "codice": "Seeed Grove Encoder 111020001",
+   "stato": "modellato",
+   "ruolo": "Manopola: oggi l'ipotesi per il colore d'accento.",
+   "vista": "Vista dall'alto, assi della scheda come nel modello OpenSCAD (orecchie su x). La scheda è spostata di +0,635 mm nella cover, così la manopola è al centro del modulo.",
+   "board": "encoder",
+   "zplate": 4.0,
+   "parti": [
+    {
+     "k": "body",
+     "t": "rect",
+     "x": -7.885,
+     "y": -5.85,
+     "w": 13.75,
+     "h": 11.7,
+     "z": 0,
+     "hz": 6.5,
+     "n": "corpo EC11"
+    },
+    {
+     "k": "conn",
+     "t": "rect",
+     "x": -1.616,
+     "y": -6.1,
+     "w": 6.1,
+     "h": 12.2,
+     "z": -8.0,
+     "hz": 6.4,
+     "n": "connettore (sotto)"
+    },
+    {
+     "k": "shaft",
+     "t": "circle",
+     "x": -0.635,
+     "y": 0,
+     "d": 7,
+     "z": 6.5,
+     "hz": 7,
+     "n": "boccola M7"
+    },
+    {
+     "k": "shaft",
+     "t": "circle",
+     "x": -0.635,
+     "y": 0,
+     "d": 6,
+     "z": 13.5,
+     "hz": 9.1
+    },
+    {
+     "k": "module",
+     "t": "rect",
+     "x": -35.135,
+     "y": -16.5,
+     "w": 69,
+     "h": 33,
+     "r": 11.5,
+     "z": -4.0,
+     "hz": 5.4,
+     "n": "zoccolo con 4 rivetti"
+    },
+    {
+     "k": "module",
+     "t": "rect",
+     "x": -18.635,
+     "y": -13,
+     "w": 36,
+     "h": 26,
+     "r": 8,
+     "z": -4.0,
+     "hz": 12.5,
+     "n": "cover 36 × 26"
+    },
+    {
+     "k": "module",
+     "t": "circle",
+     "x": -0.635,
+     "y": 0,
+     "d": 24,
+     "z": 9.7,
+     "hz": 15,
+     "n": "manopola Ø24",
+     "acc": true
+    }
+   ],
+   "misure": [
+    [
+     "Scheda",
+     "20 × 20 mm, fori Ø2,2 a ±10"
+    ],
+    [
+     "Corpo encoder",
+     "11,7 × 13,75 × 6,5 mm"
+    ],
+    [
+     "Albero",
+     "Ø6 a D, piano a 4,5, circa 16 mm sopra il corpo"
+    ],
+    [
+     "Cover",
+     "36 × 26 × 12,5 mm, raggio 8"
+    ],
+    [
+     "Ingombro con lo zoccolo",
+     "69 × 33 × 5,4 mm: due moduli stanno affiancati sulla griglia (passo 70 in x, 4 righe in y)"
+    ],
+    [
+     "Manopola",
+     "Ø24 × 15 mm"
+    ],
+    [
+     "Fissaggio",
+     "zoccolo alto 5,4 mm intorno alla cover; 4 rivetti Essentra USR-1131 neri, uno per angolo, con la testa a filo in sedi incassate; scheda stretta tra cover e telaio, senza viti"
+    ]
+   ],
+   "file": [
+    "scad/grove_encoder_module.scad",
+    "stl/grove_encoder_cover.stl",
+    "stl/grove_encoder_knob.stl",
+    "stl/grove_encoder_frame.stl",
+    "riferimenti/eagle/"
+   ],
+   "aperto": [
+    "Rivetti da provare su un pezzo vero: serraggio 1,6 + 4 = 5,6 mm (gamma 1,5–6), foro Ø5,2 sul fondo della sede (1,6 mm).",
+    "Connettore Grove: non è verificato se sia verticale o a 90° né la sua posizione esatta (serve lo STEP o un modulo reale).",
+    "Orientamento: nel modello SolidWorks le orecchie sono su y."
+   ],
+   "link": {
+    "href": "encoder/index.html",
+    "testo": "Apri la vista 3D"
+   },
+   "stl": [
+    {
+     "n": "Cover",
+     "href": "stl/grove_encoder_cover.stl",
+     "txt": "encoder/stl/grove_encoder_cover.stl.txt"
+    },
+    {
+     "n": "Manopola",
+     "href": "stl/grove_encoder_knob.stl",
+     "txt": "encoder/stl/grove_encoder_knob.stl.txt"
+    },
+    {
+     "n": "Telaio",
+     "href": "stl/grove_encoder_frame.stl",
+     "txt": "encoder/stl/grove_encoder_frame.stl.txt"
+    }
+   ],
+   "modello": {
+    "base": "encoder/stl/",
+    "parti": [
+     {
+      "f": "ghost_plate.stl",
+      "m": "plate",
+      "ex": 0
+     },
+     {
+      "f": "grove_encoder_frame.stl",
+      "m": "white",
+      "ex": 0
+     },
+     {
+      "f": "ghost_pcb.stl",
+      "m": "pcb",
+      "ex": 8
+     },
+     {
+      "f": "ghost_encoder.stl",
+      "m": "metal",
+      "ex": 8
+     },
+     {
+      "f": "ghost_connector.stl",
+      "m": "conn",
+      "ex": 8
+     },
+     {
+      "f": "grove_encoder_cover.stl",
+      "m": "white",
+      "ex": 22
+     },
+     {
+      "f": "ghost_rivets.stl",
+      "m": "rivet",
+      "ex": 40
+     },
+     {
+      "f": "grove_encoder_knob.stl",
+      "m": "acc",
+      "flip": 15,
+      "z": 13.7,
+      "ex": 48
+     }
+    ]
+   }
+  },
+  {
+   "id": "potenziometro",
+   "nome": "Potenziometro",
+   "codice": "Seeed Grove Rotary Angle Sensor v1.2",
+   "stato": "dati",
+   "ruolo": "Seconda manopola, analogica, 300°.",
+   "vista": "Vista dall'alto, assi del file Eagle (orecchie su y).",
+   "board": "1u",
+   "parti": [
+    {
+     "k": "body",
+     "t": "rect",
+     "x": -1.27,
+     "y": -4.9,
+     "w": 11,
+     "h": 9.8,
+     "z": 0,
+     "hz": 7,
+     "n": "potenziometro"
+    },
+    {
+     "k": "conn",
+     "t": "rect",
+     "x": -8.55,
+     "y": -5,
+     "w": 5,
+     "h": 10,
+     "z": 0,
+     "hz": 6,
+     "n": "connettore"
+    },
+    {
+     "k": "shaft",
+     "t": "circle",
+     "x": 4.445,
+     "y": 0,
+     "d": 5.1,
+     "z": 7,
+     "hz": 13,
+     "n": "albero"
+    }
+   ],
+   "misure": [
+    [
+     "Scheda",
+     "20 × 20 mm, fori Ø2,2 a ±10 (su y)"
+    ],
+    [
+     "Potenziometro",
+     "WH09-2-103, 10 kΩ, corpo 11 × 9,8"
+    ],
+    [
+     "Asse",
+     "x = 4,445, y = 0"
+    ],
+    [
+     "Connettore",
+     "4P 2,0 a foro passante, x da −8,55 a −3,55"
+    ],
+    [
+     "Ingombro Seeed",
+     "19 × 19 × 30,1 mm"
+    ]
+   ],
+   "file": [
+    "riferimenti/grove-rotary-angle/board.json",
+    "riferimenti/grove-rotary-angle/eagle/"
+   ],
+   "aperto": [
+    "L'albero è a x = +4,445 dal centro della scheda: nel modulo la scheda andrà spostata di −4,445 per avere la manopola al centro.",
+    "Albero: diametro, lunghezza e zigrinatura non sono nel file Eagle; altezze stimate.",
+    "Connettore probabilmente verticale sul lato superiore: da verificare."
+   ]
+  },
+  {
+   "id": "pulsante",
+   "nome": "Pulsante",
+   "codice": "Seeed Grove Button v1.0",
+   "stato": "stima",
+   "ruolo": "Tasto semplice, senza luce.",
+   "vista": "Vista dall'alto, orecchie su y. Quote stimate dal PDF della scheda (±0,3 mm).",
+   "board": "1u",
+   "parti": [
+    {
+     "k": "body",
+     "t": "rect",
+     "x": -3,
+     "y": 0.6,
+     "w": 6,
+     "h": 6,
+     "z": 0,
+     "hz": 3.5,
+     "n": "tasto 6 × 6"
+    },
+    {
+     "k": "shaft",
+     "t": "circle",
+     "x": 0,
+     "y": 3.6,
+     "d": 3.5,
+     "z": 3.5,
+     "hz": 1.5
+    },
+    {
+     "k": "conn",
+     "t": "rect",
+     "x": -5,
+     "y": -6.3,
+     "w": 10,
+     "h": 5,
+     "z": 0,
+     "hz": 6,
+     "n": "connettore"
+    }
+   ],
+   "misure": [
+    [
+     "Scheda",
+     "20 × 20 mm, fori Ø2,2 a ±10 (su y)"
+    ],
+    [
+     "Tasto",
+     "6 × 6 a foro passante, centro circa (0, 3,6)"
+    ],
+    [
+     "Connettore",
+     "4P 2,0 verticale sul lato superiore, centro circa (0, −3,8)"
+    ]
+   ],
+   "file": [
+    "riferimenti/grove-button/board.json",
+    "riferimenti/grove-button/eagle/"
+   ],
+   "aperto": [
+    "Il file Eagle è in formato binario (Eagle 5): le quote vengono dal PDF.",
+    "Altezza dello stelo del tasto: da misurare.",
+    "Il connettore verticale sta sotto un eventuale cappuccio grande: vedi il pulsante con LED."
+   ]
+  },
+  {
+   "id": "pulsante-led",
+   "nome": "Pulsante con LED",
+   "codice": "Scheda nostra pcb/led-button v0.3: tasto + 4 WS2812B + 3 Grove",
+   "stato": "progetto",
+   "ruolo": "Il pulsante di Simon: si illumina del suo colore.",
+   "vista": "Cappuccio Ø20 traslucido al centro, inserito da sotto; 4 LED sotto il cappuccio, tasto al centro.",
+   "zplate": 0,
+   "parti": [
+    {
+     "k": "module",
+     "t": "rect",
+     "x": -34.5,
+     "y": -16.5,
+     "w": 69,
+     "h": 33,
+     "r": 10.5,
+     "z": -4,
+     "hz": 5.4,
+     "n": "zoccolo con 4 rivetti"
+    },
+    {
+     "k": "module",
+     "t": "rect",
+     "x": -18,
+     "y": -14,
+     "w": 36,
+     "h": 28,
+     "r": 8,
+     "z": -4,
+     "hz": 9.8,
+     "n": "cover 36 × 28"
+    },
+    {
+     "k": "pcb",
+     "t": "rect",
+     "x": -14,
+     "y": -11,
+     "w": 28,
+     "h": 22,
+     "z": 2.4,
+     "hz": 1.6
+    },
+    {
+     "k": "led",
+     "t": "rect",
+     "x": -2.5,
+     "y": -2.5,
+     "w": 5,
+     "h": 5,
+     "z": 4,
+     "hz": 1.6,
+     "n": "LED"
+    },
+    {
+     "k": "module",
+     "t": "circle",
+     "x": 0,
+     "y": 0,
+     "d": 20,
+     "z": 5.8,
+     "hz": 3.5,
+     "n": "cappuccio Ø20",
+     "acc": true
+    }
+   ],
+   "misure": [
+    [
+     "Ingombro",
+     "zoccolo 69 × 33 × 5,4 mm come l'encoder, cover 36 × 28 × 9,8; il cappuccio sporge 3,5"
+    ],
+    [
+     "Cappuccio",
+     "Ø20, inserito nella cover da sotto: una flangia Ø23 alla base si appoggia sotto il tetto su una sede a 45°; cielo da 1,2 che fa da diffusore, PLA bianco o traslucido"
+    ],
+    [
+     "Tasto",
+     "un perno al centro del cappuccio preme il tasto della scheda (C&K KMR2, 4,2 × 2,8); la molla del tasto tiene il cappuccio contro la sede, senza giochi"
+    ],
+    [
+     "Scheda",
+     "nostra, 28 × 22: 4 WS2812B intorno al tasto, traslatore di livello, 3 Grove sotto (LED IN, BTN, LED OUT) per collegare i pulsanti in catena"
+    ],
+    [
+     "Fissaggio",
+     "4 rivetti USR-1131 neri a filo nello zoccolo; la scheda sta su un telaio con 4 perni e due nervature della cover la premono dall'alto"
+    ],
+    [
+     "Basetta",
+     "foro a T sotto i tre connettori (28,8 × 11,2 più 11,2 × 5,9 verso BTN)"
+    ]
+   ],
+   "file": [
+    "pcb/led-button/out/schema.pdf"
+   ],
+   "aperto": [
+    "Altezza del tasto (1,9 mm dal modello 3D) e forza (KMR211G o KMR221G): da provare sul KMR2 vero.",
+    "Altezza dei Grove 110990030 sotto la scheda (qui 6,4) e piedini che sporgono sopra (qui 2 mm, si possono accorciare): da misurare.",
+    "Sede a 45° del cappuccio: da provare in stampa.",
+    "Il generatore di basette taglia il foro a T: controllare il primo taglio con la scheda vera."
+   ],
+   "stl": [
+    {
+     "n": "Cover",
+     "href": "stl/button_led_cover.stl",
+     "txt": "modelli/pulsante-led/cover.stl.txt"
+    },
+    {
+     "n": "Cappuccio",
+     "href": "stl/button_led_cap.stl",
+     "txt": "modelli/pulsante-led/cap.stl.txt"
+    },
+    {
+     "n": "Telaio",
+     "href": "stl/button_led_frame.stl",
+     "txt": "modelli/pulsante-led/frame.stl.txt"
+    }
+   ],
+   "modello": {
+    "base": "modelli/pulsante-led/",
+    "parti": [
+     {
+      "f": "plate.stl",
+      "m": "plate",
+      "ex": 0
+     },
+     {
+      "f": "frame.stl",
+      "m": "white",
+      "ex": 0
+     },
+     {
+      "f": "board.stl",
+      "m": "pcb",
+      "ex": 8
+     },
+     {
+      "f": "cap.stl",
+      "m": "diff",
+      "ex": 16
+     },
+     {
+      "f": "cover.stl",
+      "m": "white",
+      "ex": 32
+     },
+     {
+      "f": "rivets.stl",
+      "m": "rivet",
+      "ex": 46
+     }
+    ]
+   },
+   "board": null
+  },
+  {
+   "id": "neopixel",
+   "nome": "NeoPixel su schedina",
+   "codice": "Adafruit 1558, Breadboard-friendly RGB Smart NeoPixel",
+   "stato": "dati",
+   "ruolo": "Luce RGB singola, dentro il pulsante con LED.",
+   "vista": "Vista dall'alto, origine al centro del LED.",
+   "board": null,
+   "zplate": 1.6,
+   "parti": [
+    {
+     "k": "pcb",
+     "t": "rect",
+     "x": -6.35,
+     "y": -5.08,
+     "w": 12.7,
+     "h": 10.16,
+     "z": -1.6,
+     "hz": 1.6,
+     "n": "schedina 12,7 × 10,16"
+    },
+    {
+     "k": "hole",
+     "t": "circle",
+     "x": 0,
+     "y": 3.81,
+     "d": 2.2
+    },
+    {
+     "k": "hole",
+     "t": "circle",
+     "x": 0,
+     "y": -3.81,
+     "d": 2.2
+    },
+    {
+     "k": "led",
+     "t": "rect",
+     "x": -2.5,
+     "y": -2.5,
+     "w": 5,
+     "h": 5,
+     "z": 0,
+     "hz": 1.6,
+     "n": "5050"
+    },
+    {
+     "k": "pad",
+     "t": "circle",
+     "x": -5.08,
+     "y": -2.54,
+     "d": 1.6,
+     "z": 0,
+     "hz": 0.15
+    },
+    {
+     "k": "pad",
+     "t": "circle",
+     "x": -5.08,
+     "y": 0,
+     "d": 1.6,
+     "z": 0,
+     "hz": 0.15
+    },
+    {
+     "k": "pad",
+     "t": "circle",
+     "x": -5.08,
+     "y": 2.54,
+     "d": 1.6,
+     "z": 0,
+     "hz": 0.15
+    },
+    {
+     "k": "pad",
+     "t": "circle",
+     "x": 5.08,
+     "y": -2.54,
+     "d": 1.6,
+     "z": 0,
+     "hz": 0.15
+    },
+    {
+     "k": "pad",
+     "t": "circle",
+     "x": 5.08,
+     "y": 0,
+     "d": 1.6,
+     "z": 0,
+     "hz": 0.15
+    },
+    {
+     "k": "pad",
+     "t": "circle",
+     "x": 5.08,
+     "y": 2.54,
+     "d": 1.6,
+     "z": 0,
+     "hz": 0.15
+    }
+   ],
+   "misure": [
+    [
+     "Schedina",
+     "12,7 × 10,16 × 1,6 mm"
+    ],
+    [
+     "Fori",
+     "Ø2,2 a (0, ±3,81)"
+    ],
+    [
+     "LED",
+     "SK6812 5050 (dal luglio 2024)"
+    ],
+    [
+     "Pin",
+     "3 per lato, passo 2,54"
+    ],
+    [
+     "Alimentazione",
+     "da 3,5 a 5,5 V, logica a 3,3 V accettata"
+    ]
+   ],
+   "file": [
+    "riferimenti/neopixel-breadboard-1558/board.json",
+    "riferimenti/neopixel-breadboard-1558/eagle/"
+   ],
+   "aperto": []
+  },
+  {
+   "id": "oled066",
+   "nome": "Display OLED 0,66\"",
+   "codice": "Seeed Grove OLED 0.66\" SSD1306, 104020248",
+   "stato": "dati",
+   "ruolo": "Display piccolo a filo, 64 × 48 pixel.",
+   "vista": "Vista dal lato del display (x specchiato rispetto al file Eagle).",
+   "board": "1u",
+   "parti": [
+    {
+     "k": "glass",
+     "t": "rect",
+     "x": -9.81,
+     "y": -9.23,
+     "w": 18.1,
+     "h": 18.46,
+     "z": 0,
+     "hz": 1.0,
+     "n": "vetro"
+    },
+    {
+     "k": "fpc",
+     "t": "rect",
+     "x": -11.41,
+     "y": -5.7,
+     "w": 1.6,
+     "h": 11.4,
+     "z": 0,
+     "hz": 0.15,
+     "n": "flat"
+    },
+    {
+     "k": "conn",
+     "t": "rect",
+     "x": 3.475,
+     "y": -6.1,
+     "w": 5.1,
+     "h": 12.2,
+     "z": -6.1,
+     "hz": 4.5,
+     "n": "connettore (retro)"
+    }
+   ],
+   "misure": [
+    [
+     "Scheda",
+     "20 × 20 mm, fori Ø2,2 a ±10 (su y)"
+    ],
+    [
+     "Vetro",
+     "circa 18,1 × 18,5 mm, sul lato opposto ai componenti"
+    ],
+    [
+     "Pixel",
+     "64 × 48 (SSD1306 128 × 64 ritagliato, origine a 31,16)"
+    ],
+    [
+     "Connettore",
+     "SMD a 90°, imboccatura verso il bordo"
+    ]
+   ],
+   "file": [
+    "riferimenti/grove-oled-066/board.json",
+    "riferimenti/grove-oled-066/eagle/"
+   ],
+   "aperto": [
+    "Area attiva e spessore del vetro: da misurare.",
+    "Il flat sporge oltre il bordo della scheda: conta per il montaggio a filo."
+   ]
+  },
+  {
+   "id": "servo",
+   "nome": "Servo",
+   "codice": "TowerPro SG90, 9 g",
+   "stato": "stima",
+   "ruolo": "Servo con aletta: un movimento visibile.",
+   "vista": "Vista dall'alto, origine al centro del corpo.",
+   "board": null,
+   "zplate": 0,
+   "parti": [
+    {
+     "k": "body",
+     "t": "rect",
+     "x": -16.1,
+     "y": -5.9,
+     "w": 32.2,
+     "h": 11.8,
+     "r": 1,
+     "z": 15.5,
+     "hz": 2.5,
+     "c": "#2c5fd0",
+     "n": "orecchie 32,2"
+    },
+    {
+     "k": "body2",
+     "t": "rect",
+     "x": -11.1,
+     "y": -5.9,
+     "w": 22.2,
+     "h": 11.8,
+     "z": 0,
+     "hz": 22.7,
+     "c": "#2c5fd0",
+     "n": "corpo 22,2 × 11,8"
+    },
+    {
+     "k": "hole",
+     "t": "circle",
+     "x": -13.75,
+     "y": 0,
+     "d": 2
+    },
+    {
+     "k": "hole",
+     "t": "circle",
+     "x": 13.75,
+     "y": 0,
+     "d": 2
+    },
+    {
+     "k": "shaft",
+     "t": "circle",
+     "x": 5.2,
+     "y": 0,
+     "d": 4.8,
+     "z": 22.7,
+     "hz": 4,
+     "n": "albero"
+    }
+   ],
+   "misure": [
+    [
+     "Corpo",
+     "22,2 × 11,8 mm"
+    ],
+    [
+     "Con le orecchie",
+     "32,2 mm"
+    ],
+    [
+     "Orecchie dal fondo",
+     "16 mm"
+    ],
+    [
+     "Altezza con squadretta",
+     "31 mm"
+    ],
+    [
+     "Interasse fori",
+     "circa 27,5 mm (stimato)"
+    ]
+   ],
+   "file": [
+    "riferimenti/servo-sg90/README.md",
+    "riferimenti/servo-sg90/TowerPro_SG90_rapidonline.pdf"
+   ],
+   "aperto": [
+    "Spessore delle orecchie, diametro dei fori, dentatura dell'albero, uscita del cavo: da misurare.",
+    "I cloni variano: lasciare 0,3–0,5 mm di gioco."
+   ]
+  }
+ ],
+ "prossimi": [
+  "Anello LED 12",
+  "Anello LED 24",
+  "Barra LED",
+  "Sensore touch",
+  "Sensore di distanza ToF",
+  "Motore a vibrazione",
+  "Accelerometro",
+  "Display OLED 0,96\""
+ ]
+}

@@ -1,0 +1,8 @@
+Comment,Designator,Footprint,LCSC
+100nF 0603 X7R,"C1,C2,C3,C4,C6",C_0603_1608Metric,C14663
+10uF 0805 X5R 10V,C5,C_0805_2012Metric,C15850
+10k 0603 1%,R1,R_0603_1608Metric,C25804
+Tasto C&K KMR2 4.2x2.8x1.9 (KMR211G o KMR221G; da verificare),SW1,SW_Push_1P1T_NO_CK_KMR2,(da cercare)
+74AHCT1G125GV SOT-23-5,U1,SOT-23-5,(da cercare)
+WS2812B 5050,"LED1,LED2,LED3,LED4",LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm,(da cercare)
+Seeed 110990030 Grove 4P TH verticale,"J1,J2,J3",Grove_4P_2.0_TH_Vertical,a mano

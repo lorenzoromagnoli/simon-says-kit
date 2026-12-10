@@ -1,0 +1,15 @@
+{
+  "module": "Grove - Rotary Angle Sensor v1.2 (potentiometer)",
+  "source": "eagle/Grove - Rotary Angle Sensor v1.2.brd",
+  "frame": "Eagle board coordinates, mm, top view, origin = board centre. Ears and M2 holes on y (unrotated, unlike the encoder).",
+  "board": {"size": [20, 20], "outline_package": "1U-DIM-W/-DRILL (same as the encoder)", "holes": [[0, -10], [0, 10]], "hole_d": 2.2,
+            "ears": "y = +-10, out to +-10.3", "notches": "x = +-10, between y = +-2.4", "thickness": 1.6},
+  "potentiometer": {"part": "WH09-2-103 (10k, 300 deg)", "package": "3P-SQUA-11X9.8X12H", "element_at": [-2.54, 0], "side": "top",
+                    "body_x": [-1.27, 9.73], "body_y": [-4.9, 4.9], "body_h_from_package_name": 12,
+                    "shaft_axis": [4.445, 0], "pins_x": -2.54, "pins_y": [-2.5, 0, 2.5], "support_legs": [[4.46, -4.75], [4.46, 4.75]],
+                    "note": "shaft diameter, length and knurl/D-cut not in the Eagle file: check datasheet or measure"},
+  "grove_connector": {"package": "4P-2.0 DIP (through hole)", "element_at": [-6.35, 0], "rot": 90, "side": "top",
+                      "housing_x": [-8.55, -3.55], "housing_y": [-5, 5],
+                      "note": "vertical or right-angle not stated: to verify like the encoder"},
+  "test_points": {"SIG": [-8.255, -6.35], "SIG1": [-8.255, -3.81], "VCC": [-8.255, 3.81], "GND": [-8.255, 6.35]}
+}

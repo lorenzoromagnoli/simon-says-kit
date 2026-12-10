@@ -1,0 +1,11 @@
+{
+  "module": "Adafruit 1558: Breadboard-friendly RGB Smart NeoPixel (sheet of 25, snap-apart)",
+  "source": "eagle/Adafruit_Breadboard_NeoPixel.brd (github.com/adafruit/Adafruit_Breadboard_NeoPixel_PCB)",
+  "frame": "Eagle board coordinates, mm, top view, origin = LED centre",
+  "board": {"size": [12.7, 10.16], "x": [-6.35, 6.35], "y": [-5.08, 5.08], "thickness": 1.6,
+            "holes": [[0, 3.81], [0, -3.81]], "hole_d": 2.2},
+  "led": {"part": "SK6812 / WS2812 5050 (SK6812 since July 2024)", "centre": [0, 0], "size": [5, 5], "height_approx": 1.6, "side": "top"},
+  "headers": {"JP1": {"x": -5.08, "y": [-2.54, 0, 2.54]}, "JP2": {"x": 5.08, "y": [-2.54, 0, 2.54]}, "drill": 1.016, "pitch": 2.54},
+  "smd_parts_top": "R/C 0603 at (+-2.92, +-3.94)",
+  "power": "5 V (3.5 V min, 5.5 V max), 3.3 V logic OK, about 55 mA max per pixel"
+}

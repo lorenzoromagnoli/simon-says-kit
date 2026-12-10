@@ -1,0 +1,10 @@
+{
+  "module": "Grove - Button v1.0",
+  "source": "eagle/*.brd is binary Eagle 5 (not readable here); values ESTIMATED from 'Grove - Button v1.0 brd Top.pdf', +-0.3 mm",
+  "frame": "mm, top view, origin = board centre, ears on y.",
+  "board": {"size": [20, 20], "outline_package": "1U-DIM-W/-DRILL (same as the other Grove 1U boards)", "holes": [[0, -10], [0, 10]], "hole_d": 2.2, "thickness": 1.6},
+  "switch": {"ref": "SW2", "type": "6x6 tactile switch (pin pitch about 6.5 x 4.5)", "centre": [0, 3.6], "side": "top",
+             "note": "actuator height and whether it has a cap: measure"},
+  "grove_connector": {"ref": "J1", "type": "4P 2.0 through hole, pins in a row along x", "centre": [0, -3.8], "side": "top",
+                      "note": "vertical or right-angle: verify"}
+}

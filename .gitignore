@@ -1,0 +1,29 @@
+# macOS, editors, Python
+.DS_Store
+__pycache__/
+*.pyc
+.claude/settings.local.json
+
+# KiCad: locks, backups, local settings and caches
+*.lck
+*-backups/
+*.kicad_prl
+fp-info-cache
+_autosave-*
+pcb/led-button/drc.rpt
+pcb/led-button/erc.rpt
+
+# third-party files: kept locally, not redistributed (see "Sources" in README.md)
+parts/
+riferimenti/moonshake*.png
+riferimenti/seeed-solidworks/
+riferimenti/encoder-datasheet/
+riferimenti/eagle/
+riferimenti/*/eagle/
+riferimenti/servo-sg90/*.pdf
+
+# GitHub Pages build output
+_site/
+
+# KiCad local history (its own git repository)
+.history/

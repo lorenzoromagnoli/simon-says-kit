@@ -1,0 +1,15 @@
+{
+  "module": "Grove - OLED Display 0.66\" (SSD1306) v1.0, Seeed 104020248",
+  "source": "eagle/Grove - OLED Display 0.66 (SSD1306)_v1.0.brd",
+  "frame": "Eagle board coordinates, mm, top view, origin = board centre. Ears and M2 holes on y.",
+  "board": {"size": [20, 20], "outline_package": "1U-DIM-W/-DRILL", "holes": [[0, -10], [0, 10]], "hole_d": 2.2, "thickness": 1.6},
+  "oled_panel": {"package": "OLED28P-0.65", "element_at": [0.762, 0], "rot": "MR90", "side": "BOTTOM (opposite the connector and parts)",
+                 "glass_x": [-8.29, 9.81], "glass_y": [-9.23, 9.23], "glass_size": [18.1, 18.46],
+                 "fpc_tail_x": [9.81, 11.41], "fpc_tail_y": [-5.7, 5.7], "fpc_pads_x": 3.26,
+                 "resolution": [64, 48],
+                 "note": "active area and glass thickness not in the Eagle file or wiki: measure, or find the panel datasheet. The FPC tail goes past the board edge at x = +10."},
+  "grove_connector": {"package": "4P-SMD-2.0 (SMD, right angle)", "element_at": [-3.175, 0], "rot": 90, "side": "top",
+                      "housing_x": [-8.575, -3.475], "housing_y": [-6.1, 6.1], "opening": "towards x = -10 (board edge)",
+                      "note": "height not stated: measure"},
+  "components": "passives, regulator and MOSFETs on top between x = 1.5 and 7.5"
+}

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit Simon Says</title>
+<meta name="claude:search" content="Workshop site for a modular physical computing kit: a friendly gallery of white 3D-printed modules on a black perforated MDF plate. Each module turns in 3D on hover; a click opens a large 3D view with an exploded view and STL downloads. Also embeds a laser-cut base plate generator. A parts gallery and download page for students.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE friendly, short, for students and staff
+   REF riferimenti/moonshake.png, moonshake1.png: catalogue product shots, warm off-white plastic, soft high-key light, orange + blue accents only on what you touch
+   IDEA a shelf of modules: pick one, turn it, take it apart, download it
+   PICTURE each module in 3D on a small piece of black plate, white on a light bed
+   COLOUR warm off-white page, cool grey 3D stage (#dde1e5 to #c3c9cf), black MDF, white PLA; orange #e2673a for actions, blue #4a86d6 as second accent
+   TYPE Archivo 700 + Inter
+   LAYOUT title and tabs; a grid of tiles; a dialog with the 3D view and the downloads; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#141413);--ink:light-dark(#2a2926,#efede7);--mute:light-dark(#7a776f,#a6a39b);--panel:light-dark(#ebe9e3,#1d1c1a);--line:light-dark(#d8d5cd,#34332f);--bed0:#dde1e5;--bed1:#c3c9cf;--bed:radial-gradient(140% 110% at 50% 35%,var(--bed0) 55%,var(--bed1));--red:#e2673a;--blue:#4a86d6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:is(a,button,summary):focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;padding-bottom:12px}
+.top h1{font-size:clamp(34px,4.4vw,52px)}
+.top p{margin:8px 0 0;color:var(--mute);max-width:56ch;font-size:17px}
+.tabs{display:inline-flex;flex-wrap:wrap;background:var(--panel);border-radius:12px;padding:4px;gap:4px}
+.tabs a{text-decoration:none;padding:10px 16px;min-height:44px;display:flex;align-items:center;border-radius:9px;font-weight:500;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:18px;padding:10px 10px 16px;background:var(--panel);transition:transform .2s,box-shadow .2s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 10px 30px #0000001a}
+.tile:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.tile .dw{position:relative;aspect-ratio:13/9;border-radius:12px;background:var(--bed);overflow:hidden}
+.tile{background:transparent}.tile:hover{box-shadow:none}.tile:hover .dw{box-shadow:inset 0 0 0 1.5px var(--line)}
+.tile .dw>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.tile h3{font-size:21px;padding:6px 6px 0}
+.tile p{margin:0;padding:0 6px;color:var(--mute);font-size:15px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);padding:0 6px}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
+.st.pronto{color:var(--ink)}.st.pronto::before{background:var(--red);border-color:var(--red)}
+.next h2{font-size:22px;margin-bottom:10px}
+.todo{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.todo li{border:1px dashed var(--line);border-radius:999px;padding:7px 14px;font-size:15px;color:var(--mute)}
+#msg.err{color:var(--red)}
+
+dialog{border:0;padding:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(1100px,94vw);max-height:92svh;box-shadow:0 30px 80px #0006}
+dialog::backdrop{background:#0008}
+.dlg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);max-height:92svh}
+.mv{position:relative;background:var(--bed);min-height:420px}
+.mi h2,.tile h3{font-weight:500;letter-spacing:-.01em}
+.st{text-transform:lowercase}
+.mv canvas,.mv svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.mv canvas:active{cursor:grabbing}
+.mv .hint{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mute);pointer-events:none}
+.mi{padding:22px 22px 24px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.mi h2{font-size:28px;padding-right:44px}
+.mi .code{color:var(--mute);font-size:14px;margin:4px 0 0}
+.mi .role{margin:0;font-size:17px}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);cursor:pointer;font-size:22px;line-height:1;z-index:2}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.tg{border:1.5px solid var(--ink);background:transparent;border-radius:10px;min-height:44px;padding:8px 16px;font-weight:600;cursor:pointer}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mi h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;letter-spacing:0;color:var(--mute);margin-top:4px}
+.btn-dl{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:600}
+.btn-dl small{font-weight:500;opacity:.8;font-size:12px}
+.btn-dl:hover{filter:brightness(1.08)}
+.pal{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.sw{display:flex;flex-wrap:wrap;gap:5px}
+.sw button{width:24px;height:24px;border-radius:50%;border:1px solid #0003;padding:0;cursor:pointer}
+.sw button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.none{margin:0;color:var(--mute);font-size:15px}
+.more summary{cursor:pointer;color:var(--mute);min-height:36px;display:flex;align-items:center;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--mute);padding-right:12px;width:1%;white-space:nowrap}
+.open{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.open li{padding-left:16px;position:relative;margin:5px 0}
+.open li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.tech{font-size:14px;color:var(--mute)}
+@media (max-width:760px){.dlg{grid-template-columns:1fr;overflow:auto}.mv{min-height:0;aspect-ratio:1/1}.mi{overflow:visible}}
+
+.gen{padding-top:0}
+.gen .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center;margin-bottom:12px}
+.gen .bar p{margin:0;color:var(--mute);max-width:70ch}
+.gen iframe{width:100%;height:max(760px,calc(100svh - 150px));border:1px solid var(--line);border-radius:14px;background:#fff;display:block}
+.ghost{border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1>Kit Simon Says</h1>
+    <p>Moduli bianchi da stampare, che si fissano sulla basetta nera. Passa sopra un modulo per farlo girare, cliccalo per smontarlo e scaricare i pezzi.</p>
+  </div>
+  <nav class="tabs" aria-label="Sezioni"><a href="#inventario" id="tInv">Moduli</a><a href="#generatore" id="tGen">Generatore di basette</a></nav>
+</header>
+
+<main id="vInv">
+  <section class="band" style="padding-top:8px" aria-label="Moduli">
+    <div class="tiles" id="tiles"><p id="msg">Carico i moduli…</p></div>
+  </section>
+  <section class="band next" style="padding-top:0">
+    <h2>In arrivo</h2>
+    <ul class="todo" id="todo"></ul>
+  </section>
+</main>
+
+<main id="vGen" class="band gen" hidden>
+  <div class="bar">
+    <p>Disegna il profilo della basetta, aggiungi i moduli e copia l'SVG per il taglio laser. Sotto ogni modulo c'è il foro tondo per il cavo Grove.</p>
+    <a class="ghost" href="generatore.html#full" target="_blank" rel="noopener">Apri a tutto schermo</a>
+  </div>
+  <iframe id="gen" title="Generatore di basette"></iframe>
+</main>
+
+<dialog id="dlg" aria-labelledby="dT">
+  <div class="dlg">
+    <div class="mv" id="mv" role="img" aria-label="Modulo in 3D: trascina per girarlo, rotella per lo zoom"><p class="hint" id="hint">Trascina per girarlo · rotella per lo zoom</p></div>
+    <div class="mi" id="mi"></div>
+  </div>
+  <button class="x" id="dX" aria-label="Chiudi">×</button>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATI={modellato:'Pronto da stampare',dati:'In lavorazione',stima:'In lavorazione',progetto:'In progettazione'};
+const COL={pcb:'#2f6b3a',body:'#a3a39f',body2:'#c4c4bf',conn:'#efe8d4',shaft:'#e2e2de',glass:'#0d0f11',fpc:'#c98a2b',led:'#fffbe8',pad:'#d4a72c',module:'#f4f3ef'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let INV=null;
+
+// ---------- plan drawing, only when WebGL is missing ----------
+function grove(rot){
+  const a=(r,x,y,s)=>`A${r} ${r} 0 0 ${s} ${x} ${y}`;
+  const d=`M-9.2 -10L-2.1 -10${a(2.1,2.1,-10,1)}L9.2 -10${a(.8,10,-9.2,1)}L10 -2.1${a(2.1,10,2.1,0)}L10 9.2${a(.8,9.2,10,1)}L2.1 10${a(2.1,-2.1,10,1)}L-9.2 10${a(.8,-10,9.2,1)}L-10 2.1${a(2.1,-10,-2.1,0)}L-10 -9.2${a(.8,-9.2,-10,1)}Z`;
+  return `<g transform="rotate(${rot})"><path d="${d}" fill="${COL.pcb}"/></g>`;
+}
+function part(p){
+  if(p.k=='hole')return '';
+  if(p.k=='module'){const s=`fill="none" stroke="var(--ink)" stroke-width=".35" stroke-dasharray="1.6 1"`;return p.t=='circle'?`<circle cx="${p.x}" cy="${p.y}" r="${p.d/2}" ${s}/>`:`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.r||0}" ${s}/>`}
+  const f=p.c||COL[p.k]||'#999';
+  return p.t=='circle'?`<circle cx="${p.x}" cy="${p.y}" r="${p.d/2}" fill="${f}"/>`:`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx=".4" fill="${f}"/>`;
+}
+function ext(c){
+  let x0=c.board?-12.1:1e9,x1=-x0,y0=x0,y1=x1;
+  for(const p of c.parti){const [a,b,w,h]=p.t=='circle'?[p.x-p.d/2,p.y-p.d/2,p.d,p.d]:[p.x,p.y,p.w,p.h];x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a+w);y1=Math.max(y1,b+h)}
+  return {x0,y0,x1,y1,w:x1-x0,h:y1-y0};
+}
+function planSvg(c){
+  const e=ext(c),W=Math.max(e.w,e.h*13/9)+10,H=W*9/13;
+  return `<svg viewBox="${-W/2} ${-H/2} ${W} ${H}" role="img" aria-label="${esc(c.nome)} visto dall'alto"><g transform="translate(${-(e.x0+e.x1)/2} ${(e.y0+e.y1)/2}) scale(1 -1)">${c.board=='1u'?grove(0):c.board=='encoder'?grove(90):''}${c.parti.map(part).join('')}</g></svg>`;
+}
+
+// ---------- 3D (three.js, z up, mm) ----------
+const T=window.THREE,HAS3D=!!T&&(()=>{try{return !!document.createElement('canvas').getContext('webgl')}catch(_){return false}})();
+// Materials: physically based, lit by a soft studio environment (RoomEnvironment)
+//  PLA printed white: matte, slightly warm; PCB: green solder mask with a clear coat;
+//  metal: tin-plated steel / nickel; nylon (connector, rivets): satin; MDF: black, very matte
+const MC={};
+function noiseTex(base,amp,n=256,streak=0){
+  const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);
+  for(let i=0;i<n*n;i++){const r=(Math.random()-.5)*amp+(streak?Math.sin((i%n)*streak)*amp*.3:0),v=Math.max(0,Math.min(255,base+r));im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}
+  x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t;
+}
+const PBR={
+  white:{color:'#e7e2d7',roughness:.8,metalness:0,sheen:.3},
+  module:{color:'#e7e2d7',roughness:.8,metalness:0,sheen:.3},
+  acc:{color:'#2e2e2d',roughness:.8,metalness:0,sheen:.3},
+  pcb:{color:'#1f5c34',roughness:.38,metalness:0,clearcoat:.6,clearcoatRoughness:.25},
+  metal:{color:'#c8c8c4',roughness:.38,metalness:1},
+  body:{color:'#c9cac6',roughness:.3,metalness:1},
+  body2:{color:'#d6d6d2',roughness:.35,metalness:.9},
+  shaft:{color:'#dcdcd8',roughness:.2,metalness:1},
+  pad:{color:'#d9ac3a',roughness:.25,metalness:1},
+  conn:{color:'#f2eee2',roughness:.5,metalness:0},
+  rivet:{color:'#262625',roughness:.5,metalness:0,clearcoat:.1},
+  plate:{color:'#1b1b1a',roughness:.92,metalness:0},
+  glass:{color:'#0d0f11',roughness:.05,metalness:0,clearcoat:1},
+  fpc:{color:'#c98a2b',roughness:.35,metalness:.1,clearcoat:.5},
+  led:{color:'#fffbe8',roughness:.3,emissive:'#ffc94d',emissiveIntensity:.9},
+  diff:{color:'#f4f2ec',roughness:.55,metalness:0,transparent:true,opacity:.88,emissive:'#fff1d6',emissiveIntensity:.12}
+};
+function mat(k,c){
+  const key=k+'|'+(c||'');if(MC[key])return MC[key];
+  const o=Object.assign({color:c||'#999',roughness:.55,metalness:0},PBR[k]||{});
+  if(c&&!PBR[k])o.color=c;
+  if(k=='plate')o.roughnessMap=noiseTex(225,60,256,0);
+  if(k=='white'||k=='module'||k=='acc')o.roughnessMap=noiseTex(170,20,64,1.6);
+  if(k=='white'||k=='module')o.color=PTC(BODY);if(k=='acc')o.color=PTC(ACC);
+  const sh=o.sheen;delete o.sheen;
+  const m=new T.MeshPhysicalMaterial(o);m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();
+  m.envMapIntensity=k=='plate'?.4:k=='acc'?.6:k=='metal'||k=='body'||k=='body2'||k=='shaft'||k=='pad'?.9:.6;
+  if(sh){m.sheen=new T.Color('#ffffff').multiplyScalar(sh*.4)}
+  return MC[key]=m;
+}
+const SM={};
+// Polymaker PolyTerra PLA (matte). Names from the shop; hex values are approximations
+// from the product photos, not official: check against a real spool.
+const PT=[['Cotton White','#e8e4da'],['Fossil Grey','#9c9d98'],['Charcoal Black','#2e2e2d'],['Peanut','#c8a77f'],['Savannah Yellow','#dfb04a'],['Sunrise Orange','#e5793a'],['Lava Red','#c43d2e'],['Army Red','#8a2e2a'],['Candy','#d9667a'],['Sakura Pink','#e9b3bd'],['Lime Green','#a6bf55'],['Forrest Green','#3e5c3d'],['Arctic Teal','#3d8b87'],['Sapphire Blue','#2f5b9e'],['Lavender Purple','#a798c6'],['Muted Purple','#7a6889'],['Wood Brown','#9a7a57'],['Earth Brown','#6b5241']];
+const PTC=n=>(PT.find(x=>x[0]==n)||PT[1])[1];
+let BODY='Fossil Grey',ACC='Charcoal Black';
+try{BODY=localStorage.getItem('kit-body')||BODY;ACC=localStorage.getItem('kit-acc')||ACC}catch(_){}
+
+function arc(o,cx,cy,r,a0,a1,n=10){for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}}
+function boardGeo(rot){
+  const p=[[-9.2,-10]];arc(p,0,-10,2.1,180,360);arc(p,9.2,-9.2,.8,270,360,4);arc(p,10,0,2.1,270,90);arc(p,9.2,9.2,.8,0,90,4);arc(p,0,10,2.1,0,180);arc(p,-9.2,9.2,.8,90,180,4);arc(p,-10,0,2.1,90,-90);arc(p,-9.2,-9.2,.8,180,270,4);
+  const R=rot*Math.PI/180,cs=Math.cos(R),sn=Math.sin(R),v=([x,y])=>new T.Vector2(x*cs-y*sn,x*sn+y*cs);
+  const s=new T.Shape(p.map(v));
+  for(const yy of [10,-10]){const c=v([0,yy]),h=new T.Path();h.absarc(c.x,c.y,1.1,0,Math.PI*2,true);s.holes.push(h)}
+  const g=new T.ExtrudeGeometry(s,{depth:1.6,bevelEnabled:false,curveSegments:16});g.translate(0,0,-1.6);return g;
+}
+function rrShape(x,y,w,h,r){
+  const s=new T.Shape(),P=Math.PI;
+  s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-P/2,0,false);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,P/2,false);
+  s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,P/2,P,false);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,P,1.5*P,false);return s;
+}
+function partMesh(p){
+  if(p.hz==null)return null;
+  let g;
+  if(p.t=='circle'){g=new T.CylinderGeometry(p.d/2,p.d/2,p.hz,48);g.rotateX(Math.PI/2);g.translate(p.x,p.y,p.z+p.hz/2)}
+  else if((p.r||0)>.4){g=new T.ExtrudeGeometry(rrShape(p.x,p.y,p.w,p.h,p.r),{depth:p.hz,bevelEnabled:false,curveSegments:12});g.translate(0,0,p.z)}
+  else{g=new T.BoxGeometry(p.w,p.h,p.hz);g.translate(p.x+p.w/2,p.y+p.h/2,p.z+p.hz/2)}
+  const m=new T.Mesh(g,p.acc?mat('acc'):mat(p.k,p.c||COL[p.k]||'#999'));m.castShadow=m.receiveShadow=true;return m;
+}
+function plateMesh(x0,y0,x1,y1){
+  // preview plate: rounded corners like the modules, only whole Ø5 holes (2 mm of MDF around each)
+  const R=Math.min(8,(x1-x0)/2,(y1-y0)/2),HR=2.5,M=HR+2;
+  const g=new T.Group(),b=new T.Mesh(new T.ExtrudeGeometry(rrShape(x0,y0,x1-x0,y1-y0,R),{depth:4,bevelEnabled:false}),mat('plate'));
+  b.position.z=-4;b.receiveShadow=b.castShadow=true;g.add(b);
+  const dy=10*Math.sqrt(3)/2,pts=[];
+  const ok=(x,y)=>{if(x<x0+M||x>x1-M||y<y0+M||y>y1-M)return false;
+    const cx=Math.min(Math.max(x,x0+R),x1-R),cy=Math.min(Math.max(y,y0+R),y1-R);
+    return Math.hypot(x-cx,y-cy)<=R-M||(x>=x0+R&&x<=x1-R)||(y>=y0+R&&y<=y1-R)};
+  for(let j=Math.ceil(y0/dy);j*dy<=y1;j++)for(let i=Math.floor(x0/10)-1;i*10<=x1+10;i++){const x=i*10+(Math.abs(j)%2?5:0),y=j*dy;if(ok(x,y))pts.push([x,y])}
+  if(pts.length){const im=new T.InstancedMesh(new T.CircleGeometry(HR,24),new T.MeshBasicMaterial({color:'#3a3a37'}),pts.length),mt=new T.Matrix4();
+  pts.forEach(([x,y],i)=>{mt.makeTranslation(x,y,.02);im.setMatrixAt(i,mt)});im.material.color.convertSRGBToLinear();g.add(im)}
+  return g;
+}
+// parametric model from the inventory data; each piece lifts by userData.ex when exploded
+function build(c){
+  const g=new T.Group(),inner=new T.Group();
+  const low=Math.min(c.board?-1.6:1e9,...c.parti.filter(p=>p.hz!=null&&p.k!='module').map(p=>p.z));
+  const zs=[...new Set(c.parti.filter(p=>p.hz!=null).map(p=>p.z).concat(c.board?[-1.6]:[]))].sort((a,b)=>a-b);
+  const lift=z=>zs.indexOf(z)*10;
+  if(c.board){const b=new T.Mesh(boardGeo(c.board=='encoder'?90:0),mat('pcb',COL.pcb));b.castShadow=b.receiveShadow=true;b.userData={z0:0,ex:lift(-1.6)};inner.add(b)}
+  for(const p of c.parti){const m=partMesh(p);if(m){m.userData={z0:0,ex:lift(p.z)+(p.k=='module'?12:0)};inner.add(m)}}
+  inner.position.z=c.zplate??-low;
+  const e=ext(c);inner.position.x=-(e.x0+e.x1)/2;inner.position.y=-(e.y0+e.y1)/2;
+  g.add(inner);
+  const w=e.w/2+6,d=e.h/2+6;g.add(plateMesh(-w,-d,w,d));
+  return g;
+}
+// real STL parts (base64 .txt), cached
+const LD=T&&T.STLLoader?new T.STLLoader():null,STLC={};
+function stl(url){return STLC[url]||(STLC[url]=fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.text()}).then(t=>{const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const g=LD.parse(u.buffer);g.computeVertexNormals();return g}))}
+async function stlModel(c){
+  const P=c.modello.parti,gs=await Promise.all(P.map(p=>stl(c.modello.base+p.f+'.txt'))),g=new T.Group();
+  P.forEach((p,i)=>{const m=new T.Mesh(gs[i],mat(p.m));m.castShadow=m.receiveShadow=true;
+    let o=m;if(p.flip!=null){m.rotation.x=Math.PI;m.position.z=p.flip;o=new T.Group();o.add(m)}
+    o.position.set(p.x||0,0,p.z||0);o.userData={z0:p.z||0,ex:p.ex||0};g.add(o)});
+  return g;
+}
+// millimetre grid on the floor: 1 mm lines, stronger every 10 mm, fading out from the centre
+let GRID=null;const GRID_MM=240;
+function gridMesh(){
+  if(!GRID){
+    const N=2048,k=N/GRID_MM,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+    for(let i=0;i<=GRID_MM;i++){const p=Math.round(i*k)+.5,maj=(i-GRID_MM/2)%10==0;
+      x.strokeStyle=maj?'rgba(40,52,64,.30)':'rgba(40,52,64,.12)';x.lineWidth=maj?1.6:1;
+      x.beginPath();x.moveTo(p,0);x.lineTo(p,N);x.moveTo(0,p);x.lineTo(N,p);x.stroke()}
+    // fade to transparent towards the edges
+    x.globalCompositeOperation='destination-in';const g=x.createRadialGradient(N/2,N/2,N*.18,N/2,N/2,N*.5);
+    g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,N,N);
+    const t=new T.CanvasTexture(c);t.anisotropy=8;t.encoding=T.sRGBEncoding;
+    GRID=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false});
+  }
+  const m=new T.Mesh(new T.PlaneGeometry(GRID_MM,GRID_MM),GRID);m.position.z=-4.03;m.renderOrder=-1;return m;
+}
+function lights(S){
+  // studio: soft environment fill, one angled key light (about 40 deg up, from front-left)
+  // with cast shadows on an invisible floor under the plate
+  if(ENV)S.environment=ENV;
+  S.add(new T.HemisphereLight(0xfffaf2,0xcfcac0,ENV?.32:.8));
+  const d=new T.DirectionalLight(0xfff3e2,ENV?1.05:.9);d.position.set(-130,-75,120);d.castShadow=true;
+  d.shadow.mapSize.set(1024,1024);d.shadow.radius=12;d.shadow.bias=-.0003;
+  const sc=d.shadow.camera;sc.left=sc.bottom=-130;sc.right=sc.top=130;sc.near=1;sc.far=700;S.add(d,d.target);
+  const fl=new T.Mesh(new T.PlaneGeometry(900,900),new T.ShadowMaterial({opacity:.15}));fl.position.z=-4.02;fl.receiveShadow=true;S.add(fl,gridMesh());
+}
+function explode(g,e){g.traverse(o=>{if(o.userData&&o.userData.ex!=null)o.position.z=o.userData.z0+o.userData.ex*e})}
+function boxAt(g,e){explode(g,e);const b=new T.Box3().setFromObject(g);explode(g,0);return b}
+let ENV=null;
+function envFor(R){if(ENV||!T.RoomEnvironment)return;const pm=new T.PMREMGenerator(R);ENV=pm.fromScene(new T.RoomEnvironment(),.04).texture;pm.dispose()}
+const SC={};
+function scene(c){
+  return SC[c.id]||(SC[c.id]=(async()=>{
+    const S=new T.Scene();lights(S);
+    const g=c.modello&&LD?await stlModel(c).catch(()=>build(c)):build(c);S.add(g);
+    const b0=boxAt(g,0),b1=boxAt(g,1),c0=b0.getCenter(new T.Vector3()),c1=b1.getCenter(new T.Vector3());
+    // radius around the moving centre that holds the model in every state
+    const r=Math.max(b0.getBoundingSphere(new T.Sphere()).radius,b1.getBoundingSphere(new T.Sphere()).radius);
+    return {S,g,c0,c1,r,r0:b0.getBoundingSphere(new T.Sphere()).radius};
+  })());
+}
+// perspective camera orbiting the model at a constant distance: the distance comes
+// from the bounding sphere once, so turning never changes the size on screen
+const FOV=16;
+// target: the centre of the model as it stands (follows the explode); distance: from the
+// largest sphere (exploded), fixed, so neither turning nor exploding changes the size
+function aim(cam,s,az,el,W,H,zoom=1,e=0){
+  const c=s.c0.clone().lerp(s.c1,e),t=Math.tan(FOV*Math.PI/360);
+  const dist=s.r*1.04/Math.min(t,t*W/H)/zoom;
+  cam.fov=FOV;cam.aspect=W/H;cam.near=dist/20;cam.far=dist*20;
+  cam.position.set(c.x+dist*Math.cos(el)*Math.cos(az),c.y+dist*Math.cos(el)*Math.sin(az),c.z+dist*Math.sin(el));
+  cam.up.set(0,0,1);cam.lookAt(c);cam.updateProjectionMatrix();
+}
+const EL=.62,AZ=-Math.PI/2.6;
+function renderer(){const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.physicallyCorrectLights=false;envFor(R);return R}
+
+// ---------- tiles: still image, turning on hover ----------
+let TR=null;const TW=520,TH=360,TCAM=T?new T.PerspectiveCamera():null,SNAP={};
+async function snaps(){
+  getTR();
+  for(const c of INV.componenti){
+    const s=await scene(c);if(MV)await new Promise(r=>{const w=()=>MV?setTimeout(w,300):r();w()});
+    TR.setPixelRatio(2);TR.setSize(TW,TH,false);aim(TCAM,{c0:s.c0,c1:s.c0,r:s.r0},AZ,EL,TW,TH);TR.render(s.S,TCAM);SNAP[c.id]=TR.domElement.toDataURL('image/png');
+    const im=document.querySelector(`[data-id="${CSS.escape(c.id)}"] img`);if(im)im.src=SNAP[c.id];
+  }
+}
+function recolor(){for(const k in MC){const m=MC[k],n=k.split('|')[0];if(n=='white'||n=='module')m.color.set(PTC(BODY)).convertSRGBToLinear();if(n=='acc')m.color.set(PTC(ACC)).convertSRGBToLinear()}}
+let dirty=false;
+function getTR(){if(!TR){TR=renderer();TR.setPixelRatio(2);TR.setSize(TW,TH,false);TR.domElement.setAttribute('aria-hidden','true')}return TR}
+let hov=null;
+function hoverOn(el){
+  if(!TR||RM||MV)return;const c=INV.componenti.find(x=>x.id==el.dataset.id);if(!c)return;
+  hov={el,c,t0:performance.now()};TR.setClearColor(0,0);TR.clear();const im=el.querySelector('img');el.querySelector('.dw').appendChild(TR.domElement);let first=true;
+  const run=async()=>{if(!hov||hov.el!==el)return;const s=await scene(c);if(!hov||hov.el!==el)return;
+    TR.setPixelRatio(2);TR.setSize(TW,TH,false);aim(TCAM,{c0:s.c0,c1:s.c0,r:s.r0},AZ+(performance.now()-hov.t0)/1000*.9,EL,TW,TH);TR.render(s.S,TCAM);if(first){first=false;if(im)im.style.visibility='hidden'}requestAnimationFrame(run)};
+  run();
+}
+function hoverOff(el){if(hov&&hov.el===el){hov=null;const im=el.querySelector('img');if(im)im.style.visibility='';if(TR.domElement.parentNode&&TR.domElement.parentNode.id!='mv')TR.domElement.remove()}}
+
+function tile(c){
+  const ok=c.stato=='modellato';
+  return `<button class="tile" type="button" data-id="${esc(c.id)}" aria-haspopup="dialog">
+    <div class="dw">${HAS3D?`<img alt="" src="${SNAP[c.id]||''}">`:planSvg(c)}</div>
+    <h3>${esc(c.nome)}</h3>
+    <span class="st${ok?' pronto':''}">${esc(STATI[c.stato]||c.stato)}</span>
+    <p>${esc(c.ruolo)}</p>
+  </button>`;
+}
+function render(){
+  $('tiles').innerHTML=INV.componenti.map(tile).join('');
+  $('todo').innerHTML=INV.prossimi.map(t=>`<li>${esc(t)}</li>`).join('');
+  if(HAS3D&&!Object.keys(SNAP).length)snaps();
+}
+$('tiles').addEventListener('pointerover',e=>{const t=e.target.closest('.tile');if(t&&(!hov||hov.el!==t)){if(hov)hoverOff(hov.el);hoverOn(t)}});
+$('tiles').addEventListener('pointerleave',()=>{if(hov)hoverOff(hov.el)});
+$('tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)openDlg(t.dataset.id)});
+
+// ---------- dialog: big 3D, explode, downloads ----------
+const DL='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let MV=null;const MCAM=T?new T.PerspectiveCamera():null;
+function info(c){
+  return `<div><h2 id="dT">${esc(c.nome)}</h2><p class="code">${esc(c.codice)}</p></div>
+    <span class="st${c.stato=='modellato'?' pronto':''}" style="padding:0">${esc(STATI[c.stato]||c.stato)}</span>
+    <p class="role">${esc(c.ruolo)}</p>
+    ${HAS3D?`<div class="row"><button class="tg" id="bEx" aria-pressed="false">Esploso</button><button class="tg" id="bHome" type="button">Rimetti dritto</button></div>`:''}
+    ${HAS3D?`<h3>Colori PolyTerra</h3>
+    <div class="pal"><span>corpo</span><div class="sw" data-t="body">${PT.map(([n,h])=>`<button type="button" title="${n}" aria-label="corpo ${n}" aria-pressed="${n==BODY}" style="background:${h}"></button>`).join('')}</div></div>
+    <div class="pal"><span>accento</span><div class="sw" data-t="acc">${PT.map(([n,h])=>`<button type="button" title="${n}" aria-label="accento ${n}" aria-pressed="${n==ACC}" style="background:${h}"></button>`).join('')}</div></div>
+    <p class="none" id="palN">${esc(BODY)} + ${esc(ACC)} · colori indicativi</p>`:''}
+    <h3>Scarica i pezzi da stampare</h3>
+    ${c.stl&&c.stl.length?`<div class="row">${c.stl.map((f,i)=>`<a class="btn-dl" href="${esc(f.href)}" download data-i="${i}">${DL}${esc(f.n)} <small>STL</small></a>`).join('')}${c.stl.length>1?`<a class="btn-dl" href="#" data-i="all">${DL}Tutti <small>ZIP</small></a>`:''}</div><p class="none" id="dlMsg" aria-live="polite"></p>`:`<p class="none">Ancora niente da scaricare: il modulo è in lavorazione.</p>`}
+    <details class="more"><summary>Misure e note</summary>
+      <table><tbody>${c.misure.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+      ${c.aperto.length?`<ul class="open" aria-label="Da verificare">${c.aperto.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+    </details>
+    ${c.link?`<a class="tech" href="${esc(c.link.href)}" target="_blank" rel="noopener">Vista tecnica con sezione</a>`:''}`;
+}
+async function openDlg(id){
+  const c=INV.componenti.find(x=>x.id==id);if(!c)return;
+  $('mi').innerHTML=info(c);
+  const dlg=$('dlg');if(!dlg.open)dlg.showModal();
+  if(!HAS3D){$('hint').hidden=true;$('mv').insertAdjacentHTML('beforeend',planSvg(c));return}
+  if(hov)hoverOff(hov.el);getTR();$('mv').prepend(TR.domElement);
+  MV={c,az:AZ,el:EL,zoom:1,e:0,eT:0,s:null};const me=MV;
+  $('bEx').addEventListener('click',e=>{const v=e.currentTarget.getAttribute('aria-pressed')!='true';e.currentTarget.setAttribute('aria-pressed',v);me.eT=v?1:0});
+  $('bHome').addEventListener('click',()=>{me.az=AZ;me.el=EL;me.zoom=1});
+  $('mi').querySelectorAll('.sw').forEach(sw=>sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.title;
+    if(sw.dataset.t=='body')BODY=n;else ACC=n;try{localStorage.setItem('kit-body',BODY);localStorage.setItem('kit-acc',ACC)}catch(_){}
+    sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('palN').textContent=BODY+' + '+ACC+' · colori indicativi';recolor();dirty=true}));
+  me.s=await scene(c);if(MV!==me)return;
+  const loop=()=>{if(MV!==me||!dlg.open)return;
+    const mv=$('mv'),W=mv.clientWidth,H=mv.clientHeight;TR.setPixelRatio(Math.min(2,devicePixelRatio||1));TR.setSize(W,H,false);
+    me.e+=RM?(me.eT-me.e):(me.eT-me.e)*.12;explode(me.s.g,me.e);
+    aim(MCAM,me.s,me.az,me.el,W,H,me.zoom,me.e);TR.render(me.s.S,MCAM);requestAnimationFrame(loop)};
+  loop();
+}
+// ---------- downloads ----------
+// Published as an artifact, the page saves files through the platform (no <a download>),
+// and .stl is not an allowed extension: the STL goes into a .zip built here (stored, no compression).
+const DLP=window.claude&&typeof window.claude.use=='function'?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xffffffff;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xffffffff)>>>0}
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz}
+  const cs=cen.reduce((t,u)=>t+u.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)]);
+}
+async function stlBytes(f){const t=await (await fetch(f.txt)).text(),b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+$('mi').addEventListener('click',async e=>{
+  const a=e.target.closest('.btn-dl');if(!a||!MV)return;
+  const all=a.dataset.i=='all',local=!(window.claude&&typeof window.claude.use=='function');
+  if(local&&!all)return;                       // local preview: the browser downloads the STL itself
+  e.preventDefault();
+  const c=MV.c,list=all?c.stl:[c.stl[+a.dataset.i]],base=n=>n.split('/').pop(),msg=$('dlMsg');
+  const name=all?c.id+'-stl.zip':base(list[0].href).replace(/\.stl$/,'')+'.zip';
+  msg.textContent='Preparo il file…';
+  try{
+    const ns=local?null:await DLP;
+    if(!local&&!ns){msg.textContent='Qui i download non sono disponibili: apri la pagina in un browser.';return}
+    const files=await Promise.all(list.map(async f=>({name:base(f.href),data:await stlBytes(f)}))),blob=zip(files);
+    if(local){const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+    else await ns.save({filename:name,data:blob});
+    msg.textContent='Salvato: '+name+(all?'':' (dentro c’è la STL)');
+  }catch(err){msg.textContent=err&&err.code=='declined'?'':'Non sono riuscito a salvare il file.'}
+});
+function closeDlg(){if(dirty){dirty=false;for(const k in SNAP)delete SNAP[k];setTimeout(snaps,50)}if(MV&&MV.s)explode(MV.s.g,0);MV=null;if(TR){TR.domElement.remove();TR.setPixelRatio(2);TR.setSize(TW,TH,false)}$('mv').querySelectorAll('svg').forEach(s=>s.remove())}
+$('dlg').addEventListener('close',closeDlg);
+$('dX').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+{const cv=$('mv');let d=null;
+  cv.addEventListener('pointerdown',e=>{if(!MV)return;d={x:e.clientX,y:e.clientY,az:MV.az,el:MV.el};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!d||!MV)return;MV.az=d.az-(e.clientX-d.x)*.01;MV.el=Math.min(1.5,Math.max(-1.5,d.el+(e.clientY-d.y)*.01))});
+  cv.addEventListener('pointerup',()=>d=null);cv.addEventListener('pointercancel',()=>d=null);
+  cv.addEventListener('wheel',e=>{if(!MV)return;e.preventDefault();MV.zoom=Math.min(4,Math.max(.7,MV.zoom*Math.exp(-e.deltaY*.0015)))},{passive:false});
+}
+
+fetch('inventario.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{INV=d;render();if(location.hash.startsWith('#m-'))openDlg(location.hash.slice(3))}).catch(()=>{$('msg').textContent='Non riesco a caricare inventario.json.';$('msg').className='err'});
+
+function route(){
+  const g=location.hash=='#generatore';
+  $('vInv').hidden=g;$('vGen').hidden=!g;
+  $('tInv').toggleAttribute('aria-current',!g);$('tGen').toggleAttribute('aria-current',g);
+  if(g){$('tGen').setAttribute('aria-current','page');if(!$('gen').src)$('gen').src='generatore.html'}else $('tInv').setAttribute('aria-current','page');
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{
+ "_": "Simon LED button v0.2: 3 Grove TH (Seeed 110990030) on the back, KMR2 switch in the centre, 4 WS2812B. Grove pinout: 1 SIG, 2 NC, 3 VCC, 4 GND.",
+ "parts": {
+  "J1": {
+   "value": "Grove LED IN",
+   "pins": {
+    "1": "DIN",
+    "2": "",
+    "3": "+5V",
+    "4": "GND"
+   }
+  },
+  "J2": {
+   "value": "Grove BTN",
+   "pins": {
+    "1": "BTN",
+    "2": "",
+    "3": "VCC_BTN",
+    "4": "GND"
+   }
+  },
+  "J3": {
+   "value": "Grove LED OUT",
+   "pins": {
+    "1": "DOUT",
+    "2": "",
+    "3": "+5V",
+    "4": "GND"
+   }
+  },
+  "SW1": {
+   "value": "KMR2",
+   "pins": {
+    "1": "VCC_BTN",
+    "2": "BTN"
+   }
+  },
+  "R1": {
+   "value": "10k",
+   "pins": {
+    "1": "BTN",
+    "2": "GND"
+   }
+  },
+  "U1": {
+   "value": "74AHCT1G125",
+   "pins": {
+    "1": "GND",
+    "2": "DIN",
+    "3": "GND",
+    "4": "D0",
+    "5": "+5V"
+   }
+  },
+  "C6": {
+   "value": "100n",
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "LED1": {
+   "value": "WS2812B",
+   "pins": {
+    "1": "+5V",
+    "2": "D1",
+    "3": "GND",
+    "4": "D0"
+   }
+  },
+  "LED2": {
+   "value": "WS2812B",
+   "pins": {
+    "1": "+5V",
+    "2": "D2",
+    "3": "GND",
+    "4": "D1"
+   }
+  },
+  "LED3": {
+   "value": "WS2812B",
+   "pins": {
+    "1": "+5V",
+    "2": "D3",
+    "3": "GND",
+    "4": "D2"
+   }
+  },
+  "LED4": {
+   "value": "WS2812B",
+   "pins": {
+    "1": "+5V",
+    "2": "DOUT",
+    "3": "GND",
+    "4": "D3"
+   }
+  },
+  "C1": {
+   "value": "100n",
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "C2": {
+   "value": "100n",
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "C3": {
+   "value": "100n",
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "C4": {
+   "value": "100n",
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "C5": {
+   "value": "10u",
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  }
+ }
+}

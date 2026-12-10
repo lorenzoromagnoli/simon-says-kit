@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grove Encoder module</title>
+<meta name="claude:search" content="Interactive 3D viewer of a 3D-printable white cover and knob for a Grove rotary encoder, mounted on a black perforated MDF plate. Rotate the model, explode the parts, cut a section and read the key dimensions and print notes. Shows the snap-rivet fixing and the frame under the board. A CAD part viewer for a modular physical computing kit.">
+<style>
+/* VOICE: workshop drawing, calm and exact
+   IDEA: a part sheet from a CAD drawing, the model on a light bench
+   PICTURE: the module in 3D, large, with explode and section
+   COLOUR and TYPE: off-white bench, black plate, white parts, one orange accent; Geist
+   LAYOUT: model first, controls under it, dimensions table beside on wide screens */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#151515,#ececea);--mute:light-dark(#5f6166,#9a9ca1);--line:light-dark(#cfd1d4,#2c2e31);--acc:#ff4f00;--card:light-dark(#f6f6f7,#1b1c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:600;margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:min(68vh,620px);min-height:360px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.load{position:absolute;left:16px;bottom:14px;font-size:14px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ctl button{font:500 15px Geist,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ctl label{display:flex;align-items:center;gap:10px;font-size:15px;padding:0 6px;min-height:44px}
+.ctl input[type=range]{width:160px;accent-color:var(--acc)}
+</style>
+<div class="wrap">
+<div class="head">
+<div><h1>Grove Encoder module</h1>
+<p>White cover and knob for the Seeed Grove Encoder. Four snap rivets, flush in the corners of the plinth, clamp cover, board and frame to the black perforated plate: no screws. Drag to rotate, scroll to zoom.</p></div>
+</div>
+<div class="main">
+<div>
+<div class="stage" id="stage"><canvas id="cv"></canvas><div class="load" id="load">Loading models…</div></div>
+<div class="ctl">
+<button id="bEx" aria-pressed="false">Explode</button>
+<button id="bCut" aria-pressed="false">Section</button>
+<button id="bBoard" aria-pressed="true">Board</button>
+<button id="bPlate" aria-pressed="true">Plate</button>
+<button id="bAcc" aria-pressed="false">Accent knob</button>
+<label>Turn knob <input type="range" id="rot" min="0" max="360" value="0"></label>
+</div>
+</div>
+<style>
+.side{display:flex;flex-direction:column;gap:18px}
+.side h2{font-size:18px;margin:0 0 8px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}
+.side ul{margin:0;padding-left:18px;font-size:15px}
+.side li{margin:4px 0}
+.note{font-size:14px;color:var(--mute)}
+</style>
+<aside class="side">
+<div><h2>Key dimensions</h2>
+<table><tbody>
+<tr><td>Cover footprint</td><td>36 × 26 mm</td></tr>
+<tr><td>With the plinth</td><td>69 × 33 × 5.4 mm, 4 rivets</td></tr>
+<tr><td>Cover height</td><td>12.5 mm</td></tr>
+<tr><td>Corner radius</td><td>8 mm</td></tr>
+<tr><td>Knob</td><td>Ø24 × 15 mm</td></tr>
+<tr><td>Board above plate</td><td>2.4 mm</td></tr>
+<tr><td>Fixing to plate</td><td>2 × Essentra USR-1131</td></tr>
+<tr><td>Rivet hole / grip</td><td>Ø5 / 1.6 + 4 mm</td></tr>
+<tr><td>Board</td><td>clamped, no screws</td></tr>
+</tbody></table></div>
+<div><h2>Print and assembly</h2>
+<ul>
+<li>Cover and knob print top face down, the frame flat; no supports.</li>
+<li>Lay the frame on the plate, then the board on it: two pins in the frame go into the board's ear holes.</li>
+<li>Put the cover on top: its pillars press the ears onto the frame posts, so the board is pinched with no screws.</li>
+<li>Push the four rivets into the corners of the plinth and through the plate until they snap; unscrew its pin to take the module off.</li>
+<li>The encoder body rests against the inside of the top; the bushing nut can clamp the top.</li>
+<li>Push the knob onto the D-shaft.</li>
+<li>Cut a 13 × 6.9 mm slot in the plate under the Grove connector: the connector sits in it and the cable plugs in from below.</li>
+</ul></div>
+<p class="note">Plate grid holes are Ø5 for the rivets. Board outline, holes and part positions come from the Seeed Eagle file; encoder sizes from its datasheet; connector height (6.4 mm) and shaft length from the bounding box of Seeed's SolidWorks model. Check against a real board before printing the class set.</p>
+</aside>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const COVER_H=12.5, KNOB_H=15, KNOB_Z=13.7, SX=0;
+const cv=document.getElementById('cv'), stage=document.getElementById('stage'), load=document.getElementById('load');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.localClippingEnabled=true;
+R.outputEncoding=THREE.sRGBEncoding;
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,1,2000);cam.up.set(0,0,1);cam.position.set(130,-165,125);
+const oc=new THREE.OrbitControls(cam,cv);oc.target.set(0,0,22);oc.enableDamping=true;oc.update();
+S.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,0.75));
+const d1=new THREE.DirectionalLight(0xffffff,0.75);d1.position.set(60,-80,140);S.add(d1);
+const d2=new THREE.DirectionalLight(0xffffff,0.3);d2.position.set(-90,60,40);S.add(d2);
+const clip=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+const mat=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0,side:THREE.DoubleSide});
+const M={frame:mat(0xf3f2ee,.6),rivet:mat(0x262625,.5),cover:mat(0xf3f2ee,.55),knob:mat(0xf3f2ee,.5),pcb:mat(0x2f6f45,.6),enc:mat(0x9c9c98,.35),con:mat(0xeae3cf,.6),plate:mat(0x1d1d1c,.85)};
+const G={};
+const ld=new THREE.STLLoader();let n=0;
+function add(name,url,fn){fetch(url+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const g=ld.parse(u.buffer);g.computeVertexNormals();const m=new THREE.Mesh(g,M[name]);fn(m);G[name]=m;if(!m.parent)S.add(m);if(++n===8){load.textContent='';}else load.textContent='Loading models… '+n+'/8'}).catch(()=>{load.textContent='Could not load '+url})}
+add('plate','stl/ghost_plate.stl',m=>{});
+add('frame','stl/grove_encoder_frame.stl',m=>{});add('rivet','stl/ghost_rivets.stl',m=>{});
+add('pcb','stl/ghost_pcb.stl',m=>{});add('enc','stl/ghost_encoder.stl',m=>{});add('con','stl/ghost_connector.stl',m=>{});
+add('cover','stl/grove_encoder_cover.stl',m=>{m.userData.z=0});
+add('knob','stl/grove_encoder_knob.stl',m=>{const p=new THREE.Group();m.rotation.x=Math.PI;m.position.z=KNOB_H;p.add(m);p.position.set(SX,0,KNOB_Z);p.userData.z=KNOB_Z;G.kp=p;S.add(p);});
+let ex=0,exT=0;
+const btn=(id,f)=>{const b=document.getElementById(id);b.addEventListener('click',()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);f(v)});};
+btn('bEx',v=>exT=v?1:0);
+btn('bCut',v=>{for(const k of ['cover','knob','pcb','enc','con','frame','rivet'])M[k].clippingPlanes=v?[clip]:[];for(const k in M)M[k].needsUpdate=true});
+btn('bBoard',v=>{for(const k of ['pcb','enc','con','frame'])if(G[k])G[k].visible=v});
+btn('bPlate',v=>{if(G.plate)G.plate.visible=v});
+btn('bAcc',v=>{M.knob.color.set(v?0xff4f00:0xf3f2ee)});
+document.getElementById('rot').addEventListener('input',e=>{if(G.kp)G.kp.rotation.z=e.target.value*Math.PI/180});
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(){
+  ex+=reduce?(exT-ex):(exT-ex)*0.12;
+  if(G.cover)G.cover.position.z=ex*16;
+  if(G.rivet)G.rivet.position.z=ex*30;
+  if(G.kp)G.kp.position.z=KNOB_Z+ex*36;
+  for(const k of ['pcb','enc','con'])if(G[k])G[k].position.z=ex*6;
+  oc.update();R.render(S,cam);requestAnimationFrame(tick)}
+tick();
+}
+</script>
+</body>
+</html>
