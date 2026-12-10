@@ -18,6 +18,7 @@ grid_pitch   = 10;      // hole pitch of the plate grid
 plate_t      = 4;       // MDF plate thickness
 module_r     = 8;       // plan corner radius of every white module
 edge_r       = 2;       // rounding of the top edge
+layer_h      = 0.2;     // print layer height (stepped bridges over the bushing hole)
 wall         = 2;       // wall thickness
 top_t        = 2;       // top thickness (sits on the encoder body)
 
@@ -220,7 +221,8 @@ module cover() {
                             translate([0, 0, plinth_h + cover_bev - 0.01]) linear_extrude(0.01) rounded_rect2d(cover_w, cover_d, module_r);
                         }
                     }
-                    translate([0, 0, -0.01]) linear_extrude(plinth_h + 0.02)
+                    // the cavity goes through the bevel too (it was left as a 1.2 mm slab inside the cover)
+                    translate([0, 0, -0.01]) linear_extrude(plinth_h + cover_bev + 0.02)
                         rounded_rect2d(cover_w - 2 * wall, cover_d - 2 * wall, module_r - wall);
                 }
             } else {
@@ -241,6 +243,12 @@ module cover() {
         // bushing hole
         translate([shaft_x + board_off[0], shaft_y + board_off[1], inner_top - 1])
             cylinder(d = bush_d + 0.4, h = top_t + 2);
+        // printed upright the roof is a bridge across y, and the hole would break it: stepped bridges
+        // (first layer: a slot along y from wall to wall, second: a square, then the round hole)
+        translate([shaft_x + board_off[0], shaft_y + board_off[1], inner_top - 1]) {
+            translate([-(bush_d + 0.4) / 2, -(cover_d / 2 - wall), 0]) cube([bush_d + 0.4, cover_d - 2 * wall, 1 + layer_h]);
+            translate([-(bush_d + 0.4) / 2, -(bush_d + 0.4) / 2, 0]) cube([bush_d + 0.4, bush_d + 0.4, 1 + 2 * layer_h]);
+        }
         // rivet holes in the tabs, or screw holes in the bosses and pillars
         if (fixing == "rivet") {
             for (p = rivet_holes) translate([p[0], p[1], 0]) {
@@ -261,9 +269,16 @@ module cover() {
 }
 
 // ---------- knob ----------
+// round body, printed face down: the last part of the top rounding (flatter than 45 deg, on the bed) is a 45 deg chamfer
+module knob_body() {
+    R = knob_d / 2;
+    arc = [ for (a = [0 : 5 : 45]) [R - edge_r + edge_r * cos(a), knob_h - edge_r + edge_r * sin(a)] ];
+    e = arc[len(arc) - 1];
+    rotate_extrude() polygon(concat([[0, 0], [R, 0]], arc, [[e[0] - (knob_h - e[1]), knob_h], [0, knob_h]]));
+}
 module knob() {
     difference() {
-        rounded_box(knob_d, knob_d, knob_h, knob_d / 2 - 0.01, edge_r);
+        knob_body();
         // underside recess over bushing and nut
         translate([0, 0, -0.01]) cylinder(d = knob_recess_d, h = knob_recess_h);
         // D bore up to the shaft tip (+0.5 clearance)

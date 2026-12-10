@@ -277,67 +277,163 @@
   {
    "id": "pulsante",
    "nome": "Pulsante",
-   "codice": "Seeed Grove Button v1.0",
-   "stato": "stima",
+   "codice": "Seeed Grove Button v1.2 (101020003), standard: connettore sopra",
+   "stato": "progetto",
    "ruolo": "Tasto semplice, senza luce.",
-   "vista": "Vista dall'alto, orecchie su y. Quote stimate dal PDF della scheda (±0,3 mm).",
-   "board": "1u",
+   "vista": "Cappuccio Ø20 che scorre in un collare sul tetto; dentro, il cavo esce dalla spina e scende accanto alla scheda, dalla parte opposta al tasto.",
+   "zplate": 0,
    "parti": [
     {
-     "k": "body",
+     "k": "module",
      "t": "rect",
-     "x": -3,
-     "y": 0.6,
-     "w": 6,
-     "h": 6,
-     "z": 0,
-     "hz": 3.5,
-     "n": "tasto 6 × 6"
+     "x": -34.5,
+     "y": -16.5,
+     "w": 69,
+     "h": 33,
+     "r": 10.5,
+     "z": -4,
+     "hz": 5.4,
+     "n": "zoccolo con 4 rivetti"
     },
     {
-     "k": "shaft",
+     "k": "module",
+     "t": "rect",
+     "x": -18,
+     "y": -14,
+     "w": 36,
+     "h": 28,
+     "r": 8,
+     "z": -4,
+     "hz": 22.7,
+     "n": "cover 36 × 28"
+    },
+    {
+     "k": "module",
      "t": "circle",
      "x": 0,
-     "y": 3.6,
-     "d": 3.5,
-     "z": 3.5,
-     "hz": 1.5
+     "y": 0,
+     "d": 25.2,
+     "z": 18.7,
+     "hz": 5,
+     "n": "collare"
     },
     {
-     "k": "conn",
-     "t": "rect",
-     "x": -5,
-     "y": -6.3,
-     "w": 10,
-     "h": 5,
-     "z": 0,
-     "hz": 6,
-     "n": "connettore"
+     "k": "module",
+     "t": "circle",
+     "x": 0,
+     "y": 0,
+     "d": 20,
+     "z": 23.7,
+     "hz": 2,
+     "n": "cappuccio Ø20",
+     "acc": true
     }
    ],
    "misure": [
     [
+     "Ingombro",
+     "zoccolo 69 × 33 × 5,4 mm come l'encoder, cover 36 × 28 × 22,7 con un collare Ø25 alto 5; con il cappuccio il modulo è alto 29,7"
+    ],
+    [
+     "Cavo",
+     "misurato su un modulo vero: il connettore con la spina è alto 10 mm sopra la scheda e il cavo, da solo, curva a 13 mm dal sotto della scheda. Qui fa due curve da 90° di raggio 3 verso sinistra, lontano dal tasto, e scende in un canale di 2,9 mm tra l'orecchia sinistra e la parete; esce da un'asola 6 × 11,4 nella basetta, da cui passa anche la spina"
+    ],
+    [
+     "Cappuccio",
+     "come quello del pulsante con LED (si infila da sotto, flangia Ø23 sotto il tetto su una sede a 45°), ma scorre in un binario di 6,5 mm tra tetto e collare e sporge 2 mm: premuto sul bordo non si mette di traverso. Lo stelo è sopra il tasto, 2,6 mm fuori asse; una costola sul cappuccio scorre in una scanalatura del foro e gli impedisce di girare"
+    ],
+    [
      "Scheda",
-     "20 × 20 mm, fori Ø2,2 a ±10 (su y)"
+     "Grove 1U 20 × 20 spostata di 1 mm a sinistra, orecchie su x: quanto basta per il canale del cavo; il tasto resta a 2,6 mm dall'asse"
     ],
     [
      "Tasto",
-     "6 × 6 a foro passante, centro circa (0, 3,6)"
+     "misurato: la testa del tasto, non premuto, è a 11 mm dal sotto della scheda"
     ],
     [
-     "Connettore",
-     "4P 2,0 verticale sul lato superiore, centro circa (0, −3,8)"
+     "Fissaggio",
+     "4 rivetti USR-1131 neri a filo nello zoccolo; telaio stampato sotto la scheda, aperto da un lato per far passare il cavo. Quattro mensole sulle pareti lunghe premono la scheda vicino agli angoli, fuori dal passaggio del cappuccio. Montaggio: cappuccio nella cover da sotto; telaio, scheda e cavo sulla basetta; poi la cover dall'alto"
+    ],
+    [
+     "Stampa",
+     "cover dritta (le mensole hanno il sotto a 45°), cappuccio a faccia in giù, telaio piatto: tutto senza supporti"
     ]
    ],
    "file": [
-    "riferimenti/grove-button/board.json",
-    "riferimenti/grove-button/eagle/"
+    "scad/grove_button_module.scad",
+    "riferimenti/grove-button/board.json"
    ],
    "aperto": [
-    "Il file Eagle è in formato binario (Eagle 5): le quote vengono dal PDF.",
-    "Altezza dello stelo del tasto: da misurare.",
-    "Il connettore verticale sta sotto un eventuale cappuccio grande: vedi il pulsante con LED."
-   ]
+    "Misurate l'altezza del tasto (11 mm dal sotto della scheda), del connettore con la spina (10 mm sopra la scheda) e della curva del cavo (13 mm dal sotto della scheda); le posizioni di tasto e connettore sono ancora stimate dal PDF della v1.0 (±0,3)."
+   ],
+   "stl": [
+    {
+     "n": "Cover",
+     "href": "stl/grove_button_cover.stl",
+     "txt": "modelli/pulsante/cover.stl.txt"
+    },
+    {
+     "n": "Cappuccio",
+     "href": "stl/grove_button_cap.stl",
+     "txt": "modelli/pulsante/cap.stl.txt"
+    },
+    {
+     "n": "Telaio",
+     "href": "stl/grove_button_frame.stl",
+     "txt": "modelli/pulsante/frame.stl.txt"
+    }
+   ],
+   "modello": {
+    "base": "modelli/pulsante/",
+    "parti": [
+     {
+      "f": "plate.stl",
+      "m": "plate",
+      "ex": 0
+     },
+     {
+      "f": "frame.stl",
+      "m": "white",
+      "ex": 0
+     },
+     {
+      "f": "pcb.stl",
+      "m": "pcb",
+      "ex": 6
+     },
+     {
+      "f": "switch.stl",
+      "m": "rivet",
+      "ex": 6
+     },
+     {
+      "f": "socket.stl",
+      "m": "conn",
+      "ex": 6
+     },
+     {
+      "f": "cable.stl",
+      "m": "cable",
+      "ex": 6
+     },
+     {
+      "f": "cover.stl",
+      "m": "white",
+      "ex": 34
+     },
+     {
+      "f": "rivets.stl",
+      "m": "rivet",
+      "ex": 50
+     },
+     {
+      "f": "cap.stl",
+      "m": "acc",
+      "ex": 58
+     }
+    ]
+   },
+   "board": null
   },
   {
    "id": "pulsante-led",
@@ -369,7 +465,7 @@
      "h": 28,
      "r": 8,
      "z": -4,
-     "hz": 9.8,
+     "hz": 12.7,
      "n": "cover 36 × 28"
     },
     {
@@ -398,9 +494,19 @@
      "t": "circle",
      "x": 0,
      "y": 0,
+     "d": 25.2,
+     "z": 8.7,
+     "hz": 5,
+     "n": "collare"
+    },
+    {
+     "k": "module",
+     "t": "circle",
+     "x": 0,
+     "y": 0,
      "d": 20,
-     "z": 5.8,
-     "hz": 3.5,
+     "z": 13.7,
+     "hz": 2,
      "n": "cappuccio Ø20",
      "acc": true
     }
@@ -408,11 +514,11 @@
    "misure": [
     [
      "Ingombro",
-     "zoccolo 69 × 33 × 5,4 mm come l'encoder, cover 36 × 28 × 9,8; il cappuccio sporge 3,5"
+     "zoccolo 69 × 33 × 5,4 mm come l'encoder, cover 36 × 28 × 12,7 con un collare Ø25 alto 5; il cappuccio sporge 2 dal collare, 19,7 in tutto"
     ],
     [
      "Cappuccio",
-     "Ø20, inserito nella cover da sotto: una flangia Ø23 alla base si appoggia sotto il tetto su una sede a 45°; cielo da 1,2 che fa da diffusore, PLA bianco o traslucido"
+     "Ø20, inserito nella cover da sotto: una flangia Ø23 alla base si appoggia sotto il tetto su una sede a 45°; scorre in un binario di 6,5 mm tra tetto e collare, così premuto sul bordo non si mette di traverso; cielo da 1,2 che fa da diffusore, PLA bianco o traslucido"
     ],
     [
      "Tasto",

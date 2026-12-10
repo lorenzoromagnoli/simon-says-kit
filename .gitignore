@@ -27,3 +27,5 @@ _site/
 
 # KiCad local history (its own git repository)
 .history/
+pcb/led-button/.live_state.json
+.venv-kikit/

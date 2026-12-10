@@ -57,6 +57,29 @@ module rounded_box(w, d, h, r, er) {
             translate([0, 0, h - er]) rotate_extrude() translate([r - er, 0]) circle(r = er);
         }
 }
+// Round body of a cap or knob, printed face down: straight side, top edge rounded with radius er,
+// but the last part of the round (flatter than 45 deg, on the bed when printed) is a 45 deg chamfer.
+module cap_body(d, h, er) {
+    R = d / 2;
+    arc = [ for (a = [0 : 5 : 45]) [R - er + er * cos(a), h - er + er * sin(a)] ];
+    e = arc[len(arc) - 1];
+    rotate_extrude() polygon(concat([[0, 0], [R, 0]], arc, [[e[0] - (h - e[1]), h], [0, h]]));
+}
+// Under the roof of a cover with a round opening (the seat of a cap, radius r0 with its clearance):
+// a cover printed upright builds its roof as a bridge between the long walls, but the opening breaks
+// the bridge, and its rim would hang in the air up to 3.5 mm from the nearest wall. This fills the
+// space between rim and walls with a 45 deg funnel that rises from the walls to the rim, so the rim
+// grows on something. Only in the band |x| < r0: beyond it the roof bridges from wall to wall.
+module roof_funnel(r0, top_z) {
+    low = top_z - 30;
+    intersection() {
+        difference() {
+            translate([-r0, -cover_d, low]) cube([2 * r0, 2 * cover_d, top_z - low + 0.01]);
+            rotate_extrude($fn = 96) polygon([[0, low - 1], [0, top_z + 1], [r0, top_z + 1], [r0, top_z], [r0 + top_z - low + 1, low - 1]]);
+        }
+        linear_extrude(top_z + 1) offset(delta = wall / 2) rounded_rect2d(cover_w - 2 * wall, cover_d - 2 * wall, module_r - wall);
+    }
+}
 module rounded_rect2d(w, d, r) {
     hull() for (sx = [-1, 1], sy = [-1, 1]) translate([sx * (w / 2 - r), sy * (d / 2 - r)]) circle(r = r);
 }

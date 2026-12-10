@@ -17,6 +17,7 @@ The website, with the module gallery and the plate generator, is published with 
 |---|---|---|
 | Rotary encoder (Seeed Grove 111020001) | modelled | `scad/grove_encoder_module.scad`, `stl/grove_encoder_*.stl` |
 | LED button (our PCB: switch + 4 WS2812B + 3 Grove) | designed, to be tested | `scad/button_led_module.scad`, `stl/button_led_*.stl`, `pcb/led-button/` |
+| Button (Seeed Grove Button, socket on top) | designed, to be tested | `scad/grove_button_module.scad`, `stl/grove_button_*.stl` |
 
 More modules (potentiometer, NeoPixel, OLED, servo, LED rings, touch, ToF…) are listed in `sito/inventario.json`.
 
@@ -34,7 +35,7 @@ More modules (potentiometer, NeoPixel, OLED, servo, LED rings, touch, ToF…) ar
 - `modelli/`: parts in mounting position as base64 STL, used by the website.
 - `viewer/`: standalone three.js viewer of the encoder module.
 - `riferimenti/`: measurements extracted from the manufacturers' files (`board.json`, `pcb_outline.json`).
-- `tools/`: interference check, export script, local server.
+- `tools/`: interference and mounting/printability checks, export scripts, local server.
 
 ## Working on it
 
@@ -45,12 +46,18 @@ python3 tools/serve.py
 # export a printable part
 openscad --export-format=binstl -o stl/grove_encoder_cover.stl -D 'part="cover"' scad/grove_encoder_module.scad
 
-# LED button: printable STLs and website models
-./tools/export_button.sh
+# buttons: printable STLs and website models
+./tools/export_button.sh     # LED button
+./tools/export_gbutton.sh    # Grove button
 
-# interference check of the assembly (expected: board-cover, about 6 mm3 of rib preload)
-python3 tools/interference.py          # encoder
-python3 tools/interference.py button   # LED button
+# interference check of the assembly (expected only board-cover: the preload of ribs and brackets)
+python3 tools/interference.py           # encoder
+python3 tools/interference.py button    # LED button
+python3 tools/interference.py gbutton   # Grove button
+
+# mounting (cap from below, cover from above, knob on the shaft) and printing without supports
+# (bridges vs overhangs, upright covers): everything should say "free" and "ok"
+python3 tools/mount_check.py
 ```
 
 ## Sources

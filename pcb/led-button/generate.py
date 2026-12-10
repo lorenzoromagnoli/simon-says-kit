@@ -35,27 +35,14 @@ PARTS = {
     "C4": ("Device:C", "Capacitor_SMD:C_0603_1608Metric"),
     "C5": ("Device:C", "Capacitor_SMD:C_0805_2012Metric"),
     "C6": ("Device:C", "Capacitor_SMD:C_0603_1608Metric"),
-    "LED1": ("LED:WS2812B", "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"),
-    "LED2": ("LED:WS2812B", "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"),
-    "LED3": ("LED:WS2812B", "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"),
-    "LED4": ("LED:WS2812B", "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"),
+    "LED1": ("LED:WS2812B", "kit:LED_WS2812B_5050_Arrow"),
+    "LED2": ("LED:WS2812B", "kit:LED_WS2812B_5050_Arrow"),
+    "LED3": ("LED:WS2812B", "kit:LED_WS2812B_5050_Arrow"),
+    "LED4": ("LED:WS2812B", "kit:LED_WS2812B_5050_Arrow"),
 }
 
-# placement: ref -> (x, y, rotation, side)
-# Board 28 x 22 (v0.3): Grove sockets on the back at three edges, latches towards the edge:
-# LED IN on the left, LED OUT on the right, BTN on top. Switch in the centre, 4 LEDs around it.
-BW, BD, BR = 28.0, 22.0, 3.0          # board size and corner radius
-HOLES = [(sx * 11.8, sy * 8.8) for sx in (-1, 1) for sy in (-1, 1)]   # 2.2 holes for the frame pins
-LX, LY = 6.5, 5.0
-PLACE = {
-    "J1": (-11.0, 0, 90, "B"), "J3": (11.0, 0, 270, "B"), "J2": (0, -8.1, 180, "B"),
-    "SW1": (0, 0, 0, "F"),
-    "LED1": (-LX, LY, 270, "F"), "LED2": (-LX, -LY, 270, "F"),
-    "LED3": (LX, -LY, 90, "F"), "LED4": (LX, LY, 90, "F"),
-    "U1": (-1.5, 7.0, 180, "F"), "C6": (-1.5, 9.6, 0, "F"), "C5": (2.5, 9.6, 0, "F"),
-    "R1": (-2.9, -4.6, 90, "F"), "C2": (-1.4, -4.6, 90, "F"), "C3": (2.4, -4.6, 90, "F"),
-    "C1": (-6.5, 9.5, 180, "F"), "C4": (6.5, 9.5, 0, "F"),
-}
+from layout import BW, BD, BR, HOLES, PLACE, routes, S, W, VIA, SILK
+
 
 # ---------------------------------------------------------------- schematic
 def sexpr_block(text, start):
@@ -233,8 +220,32 @@ def grove_footprint():
     for old in os.listdir(os.path.join(HERE, "kit.pretty")):
         os.remove(os.path.join(HERE, "kit.pretty", old))
     open(os.path.join(HERE, "kit.pretty", "Grove_4P_2.0_TH_Vertical.kicad_mod"), "w").write(t)
+    led_footprint()
     open(os.path.join(HERE, "fp-lib-table"), "w").write(
         '(fp_lib_table (version 7)\n (lib (name "kit")(type "KiCad")(uri "${KIPRJMOD}/kit.pretty")(options "")(descr "Simon Says kit"))\n)\n')
+
+def led_footprint():
+    """KiCad's WS2812B 5050 footprint without the silkscreen outline: only a small filled arrow pointing
+    at pad 3 (GND), the pin at the cut corner of the LED (the triangle on the package)."""
+    src = open(os.path.join(KI, "footprints", "LED_SMD.pretty", "LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm.kicad_mod")).read()
+    out, i = [], 0
+    while True:
+        j = src.find("\n\t(fp_", i)
+        if j < 0:
+            break
+        blk = sexpr_block(src, j + 2)
+        out.append(src[i:j])
+        if '(layer "F.SilkS")' not in blk:
+            out.append("\n\t" + blk)
+        i = j + 2 + len(blk)
+    t = "".join(out) + src[i:]
+    t = t.replace('(footprint "LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm"', '(footprint "LED_WS2812B_5050_Arrow"', 1)
+    # pad 3 is at (2.45, 1.65), 1.5 x 1.0: the arrow sits just outside it on +x and points at it
+    arrow = ('\n\t(fp_poly (pts (xy 3.55 1.65) (xy 4.25 1.25) (xy 4.25 2.05)) (stroke (width 0.1) (type solid))'
+             ' (fill yes) (layer "F.SilkS") (uuid "%s"))' % U())
+    k = t.index("\n\t(pad ")
+    t = t[:k] + arrow + t[k:]
+    open(os.path.join(HERE, "kit.pretty", "LED_WS2812B_5050_Arrow.kicad_mod"), "w").write(t)
 
 # ---------------------------------------------------------------- board
 mm = lambda x, y: P.VECTOR2I_MM(O[0] + x, O[1] + y)
@@ -249,37 +260,6 @@ def outline():
             pts.append((round(cx + BR * math.cos(a), 4), round(cy + BR * math.sin(a), 4)))
     return pts
 
-def routes(track, via, pad, S, W):
-    # --- input: J1 (left) -> under the board -> buffer U1 -> LED1 (bottom left)
-    track("DIN", "B", S, ["J1.1", (-9.7, 4.3), (-1.6, 4.3), (1.2, 7.0)]); via("DIN", 1.2, 7.0)
-    track("DIN", "F", S, [(1.2, 7.0), "U1.2"])
-    track("D0", "F", S, ["U1.4", (-3.9, 6.05), "LED1.4"])
-    # --- LED chain, clockwise: BL -> TL -> TR -> BR -> J3 (right)
-    track("D1", "F", S, ["LED1.2", (-6.5, 0.9), (-6.5, -0.9), "LED2.4"])
-    track("D2", "F", S, ["LED2.2", (-8.15, -9.2), (-7.45, -9.9), (4.15, -9.9), (4.85, -9.2), "LED3.4"])
-    track("D3", "F", S, ["LED3.2", (6.5, -0.9), (6.5, 0.9), "LED4.4"])
-    track("DOUT", "F", S, ["LED4.2", (9.45, 6.15), (9.45, -2.3), (10.15, -3.0), "J3.1"])
-    # --- button: J2 (top) -> switch, 10k pull-down
-    track("BTN", "F", S, ["J2.1", (-4.0, -6.4), (-4.0, 0.8), "SW1.2L", "SW1.2R"])
-    track("BTN", "F", S, ["R1.1", (-4.0, -3.775)])
-    track("VCC_BTN", "B", S, ["J2.3", (1.0, -6.9), (2.05, -5.85), (2.05, -2.1)])   # underneath: the +5V pour on top stays whole
-    track("VCC_BTN", "F", S, ["SW1.1R", (2.05, -2.1)]); via("VCC_BTN", 2.05, -2.1)
-    track("VCC_BTN", "F", S, ["SW1.1L", (-2.05, -2.1)]); via("VCC_BTN", -2.05, -2.1)
-    track("VCC_BTN", "B", S, [(-2.05, -2.1), (2.05, -2.1)])   # twin pads linked underneath, so the +5V pour stays whole
-    # --- ground: top pads to the bottom pour
-    track("GND", "F", S, ["R1.2", "C2.2"]); track("GND", "F", S, [(-2.15, -5.425), (-2.15, -6.5)]); via("GND", -2.15, -6.5)
-    track("GND", "F", S, ["C3.2", "J2.4"])
-    track("GND", "F", S, ["U1.3", (0.6, 5.6)]); via("GND", 0.6, 5.6)
-    track("GND", "F", S, ["U1.1", (0.6, 8.6), "C6.2"]); via("GND", 0.6, 8.6)
-    track("GND", "F", S, ["C1.2", "LED1.3", (-9.3, 8.3)]); via("GND", -9.3, 8.3)
-    track("GND", "F", S, ["LED2.3", (-9.4, -2.0)]); via("GND", -9.4, -2.0)
-    track("GND", "F", S, ["LED3.3", (9.4, -8.2)]); via("GND", 9.4, -8.2)
-    track("GND", "F", S, ["LED4.3", (7.6, 1.5)]); via("GND", 7.6, 1.5)
-    track("GND", "F", S, ["C4.2", (8.3, 9.9)]); via("GND", 8.3, 9.9)
-    track("GND", "F", S, ["C5.2", (3.45, 8.3)]); via("GND", 3.45, 8.3)
-    # --- 5 V: top pour, plus short links for the caps
-    track("+5V", "F", S, ["C6.1", "U1.5"])
-    track("+5V", "F", S, ["C4.1", "LED4.1"])
 
 def build():
     b = P.BOARD()
@@ -349,10 +329,9 @@ def build():
             t.SetLayer(P.F_Cu if layer == "F" else P.B_Cu); t.SetNet(net(n)); b.Add(t)
 
     def via(n, x, y):
-        v = P.PCB_VIA(b); v.SetPosition(mm(x, y)); v.SetDrill(P.FromMM(0.3)); v.SetWidth(P.FromMM(0.6))
+        v = P.PCB_VIA(b); v.SetPosition(mm(x, y)); v.SetDrill(P.FromMM(VIA[1])); v.SetWidth(P.FromMM(VIA[0]))
         v.SetNet(net(n)); b.Add(v)
 
-    S, W = 0.25, 0.4   # signal, power widths
     routes(track, via, pad, S, W)
     if os.environ.get("DUMP"):
         for ref, f in sorted(fps.items()):
@@ -360,8 +339,8 @@ def build():
                 x, y = P.ToMM(q.GetPosition().x) - O[0], P.ToMM(q.GetPosition().y) - O[1]
                 print("%-5s %-2s %7.3f %7.3f  %s" % (ref, q.GetNumber(), x, y, q.GetNetname()))
 
-    # pours: +5V on top, GND underneath
-    for layer, n in ((P.F_Cu, "+5V"), (P.B_Cu, "GND")):
+    # pours: ground on both layers
+    for layer, n in ((P.F_Cu, "GND"), (P.B_Cu, "GND")):
         z = P.ZONE(b); z.SetLayer(layer); z.SetNet(net(n))
         z.SetLocalClearance(P.FromMM(0.25)); z.SetMinThickness(P.FromMM(0.2))
         z.SetIslandRemovalMode(P.ISLAND_REMOVAL_MODE_ALWAYS)
@@ -388,19 +367,33 @@ def build():
                     f.Remove(g); break
     P.ZONE_FILLER(b).Fill(b.Zones())
 
-    # silkscreen
-    def text(s, x, y, layer, size=0.8, rot=0):
-        t = P.PCB_TEXT(b); t.SetText(s); t.SetPosition(mm(x, y)); t.SetLayer(layer)
-        t.SetTextSize(P.VECTOR2I_MM(size, size)); t.SetTextThickness(P.FromMM(0.13)); t.SetTextAngleDegrees(rot)
-        if layer == P.B_SilkS:
-            t.SetMirrored(True)
+    # silkscreen texts (layout.SILK)
+    for s, x, y, rot, side, (w, h), stroke, font, bold, knockout in SILK:
+        t = P.PCB_TEXT(b); t.SetText(s); t.SetPosition(mm(x, y))
+        t.SetLayer(P.F_SilkS if side == "F" else P.B_SilkS)
+        t.SetTextSize(P.VECTOR2I_MM(w, h)); t.SetTextThickness(P.FromMM(stroke)); t.SetTextAngleDegrees(rot)
+        t.SetMirrored(side == "B"); t.SetBold(bold); t.SetIsKnockout(knockout)
+        t.SetHorizJustify(P.GR_TEXT_H_ALIGN_CENTER); t.SetVertJustify(P.GR_TEXT_V_ALIGN_CENTER)
+        if font:
+            t.SetUnresolvedFontName(font)
         b.Add(t)
-    text("IN", -11.0, 7.0, P.B_SilkS)
-    text("OUT", 11.0, 7.0, P.B_SilkS)
-    text("BTN", 8.0, -8.1, P.B_SilkS)
-    text("SIMON v0.3", 0, 2.0, P.B_SilkS)
 
     P.SaveBoard(os.path.join(HERE, NAME + ".kicad_pcb"), b)
+    # pcbnew's Python cannot set a TrueType face on a text: write it into the saved file
+    path = os.path.join(HERE, NAME + ".kicad_pcb")
+    src, out, i = open(path).read(), [], 0
+    faces = {s: font for s, *_, font, bold, ko in SILK if font}
+    for m in re.finditer(r'\(gr_text "((?:[^"\\]|\\.)*)"', src):
+        if m.start() < i:
+            continue
+        blk = sexpr_block(src, m.start())
+        s = blk[len('(gr_text "'):m.end() - m.start() - 1].replace("\\n", "\n").replace('\\"', '"')
+        if s in faces and "(face " not in blk:
+            out.append(src[i:m.start()])
+            out.append(re.sub(r"\(font\b", '(font (face "%s")' % faces[s], blk, count=1))
+            i = m.start() + len(blk)
+    out.append(src[i:])
+    open(path, "w").write("".join(out))
 
 def project():
     pro = {"board": {"design_settings": {"rules": {

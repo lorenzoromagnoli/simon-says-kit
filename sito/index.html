@@ -91,19 +91,31 @@ td:first-child{color:var(--mute);padding-right:12px;width:1%;white-space:nowrap}
 .gen .bar p{margin:0;color:var(--mute);max-width:70ch}
 .gen iframe{width:100%;height:max(760px,calc(100svh - 150px));border:1px solid var(--line);border-radius:14px;background:#fff;display:block}
 .ghost{border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:500}
+/* generator tab: like an app, one slim header row and the generator filling the rest of the window */
+.hnav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* one slim header row in both views */
+.top{align-items:center;padding:8px 20px;gap:8px 20px}
+#vInv .band{padding-left:20px;padding-right:20px}
+.top h1{font-size:20px}
+.top .tabs{padding:3px;gap:3px;border-radius:10px}
+.top .tabs a{min-height:32px;padding:4px 12px;font-size:14px;border-radius:8px}
+.lead{margin:0 0 16px;color:var(--mute);max-width:60ch;font-size:17px}
+body.genmode{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.genmode .top{flex:none}
+body.genmode #vGen{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 20px 20px}
+body.genmode .gen .bar{display:none}
+body.genmode .gen iframe{flex:1;height:auto;min-height:0}
 </style>
 </head>
 <body>
 <header class="band top">
-  <div>
-    <h1>Kit Simon Says</h1>
-    <p>Moduli bianchi da stampare, che si fissano sulla basetta nera. Passa sopra un modulo per farlo girare, cliccalo per smontarlo e scaricare i pezzi.</p>
-  </div>
-  <nav class="tabs" aria-label="Sezioni"><a href="#inventario" id="tInv">Moduli</a><a href="#generatore" id="tGen">Generatore di basette</a></nav>
+  <h1>Kit Simon Says</h1>
+  <div class="hnav"><nav class="tabs" aria-label="Sezioni"><a href="#inventario" id="tInv">Moduli</a><a href="#generatore" id="tGen">Generatore di basette</a></nav></div>
 </header>
 
 <main id="vInv">
   <section class="band" style="padding-top:8px" aria-label="Moduli">
+    <p class="lead">Moduli bianchi da stampare, che si fissano sulla basetta nera. Passa sopra un modulo per farlo girare, cliccalo per smontarlo e scaricare i pezzi.</p>
     <div class="tiles" id="tiles"><p id="msg">Carico i moduli…</p></div>
   </section>
   <section class="band next" style="padding-top:0">
@@ -115,7 +127,6 @@ td:first-child{color:var(--mute);padding-right:12px;width:1%;white-space:nowrap}
 <main id="vGen" class="band gen" hidden>
   <div class="bar">
     <p>Disegna il profilo della basetta, aggiungi i moduli e copia l'SVG per il taglio laser. Sotto ogni modulo c'è il foro tondo per il cavo Grove.</p>
-    <a class="ghost" href="generatore.html#full" target="_blank" rel="noopener">Apri a tutto schermo</a>
   </div>
   <iframe id="gen" title="Generatore di basette"></iframe>
 </main>
@@ -185,6 +196,7 @@ const PBR={
   pad:{color:'#d9ac3a',roughness:.25,metalness:1},
   conn:{color:'#f2eee2',roughness:.5,metalness:0},
   rivet:{color:'#262625',roughness:.5,metalness:0,clearcoat:.1},
+  cable:{color:'#3a3a38',roughness:.6,metalness:0},
   plate:{color:'#1b1b1a',roughness:.92,metalness:0},
   glass:{color:'#0d0f11',roughness:.05,metalness:0,clearcoat:1},
   fpc:{color:'#c98a2b',roughness:.35,metalness:.1,clearcoat:.5},
@@ -456,7 +468,7 @@ fetch('inventario.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.js
 
 function route(){
   const g=location.hash=='#generatore';
-  $('vInv').hidden=g;$('vGen').hidden=!g;
+  $('vInv').hidden=g;$('vGen').hidden=!g;document.body.classList.toggle('genmode',g);
   $('tInv').toggleAttribute('aria-current',!g);$('tGen').toggleAttribute('aria-current',g);
   if(g){$('tGen').setAttribute('aria-current','page');if(!$('gen').src)$('gen').src='generatore.html'}else $('tInv').setAttribute('aria-current','page');
 }

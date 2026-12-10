@@ -5,6 +5,7 @@ or have zero volume (parts that only touch). Run from the project folder:
 
     python3 tools/interference.py          # encoder
     python3 tools/interference.py button   # LED button
+    python3 tools/interference.py gbutton  # simple button (standard Grove Button, cable on top)
 
 Expected: only pcb-cover, about 6 mm3 = the 0.1 mm preload of the ribs on the board.
 """
@@ -14,6 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if len(sys.argv) > 1 and sys.argv[1] == "button":
     SCAD = os.path.join(HERE, "interference_button.scad")
     PARTS = ["plate", "board", "cover", "frame", "rivets", "cap"]
+elif len(sys.argv) > 1 and sys.argv[1] == "gbutton":
+    SCAD = os.path.join(HERE, "interference_gbutton.scad")
+    PARTS = ["plate", "board", "cable", "cover", "frame", "rivets", "cap"]
 else:
     SCAD = os.path.join(HERE, "interference.scad")
     PARTS = ["plate", "pcb", "encoder", "connector", "cover", "frame", "rivets", "knob"]

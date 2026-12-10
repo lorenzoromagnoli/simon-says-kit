@@ -70,22 +70,18 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <main class="band work" style="padding-top:20px">
   <aside class="pal" id="pal" aria-label="Componenti">
-    <div class="phead"><h2>Componenti</h2><button class="x" type="button" id="palX" aria-label="Chiudi i componenti">×</button></div>
+    <div class="phead"><h2>Componenti</h2></div>
     <div id="palMods"></div>
   </aside>
   <section aria-label="Editor">
     <div class="stage">
       <div class="bar" id="bar1">
-        <button class="ib act" type="button" id="addComp" aria-pressed="false">+ Aggiungi componenti</button>
-        <button class="ib act" type="button" id="addLay">+ Aggiungi livello</button>
-        <div class="seg" role="group" aria-label="Vista"><button id="v3d" aria-pressed="false">3D</button><button id="vax" aria-pressed="false" hidden>Assonometria</button><button id="v2d" aria-pressed="true">Profilo 2D</button></div>
+        <div class="seg vsw" role="group" aria-label="Vista"><button id="v3d" aria-pressed="false">3D</button><button id="vax" aria-pressed="false" hidden>Assonometria</button><button id="v2d" aria-pressed="true">Profilo 2D</button></div>
         <select id="famSel" aria-label="Apri un esempio" class="fsel"><option value="">Esempi…</option></select>
-        <div class="seg" role="group" aria-label="Lato" id="sideSeg"><button id="sFr" aria-pressed="true">Fronte</button><button id="sBk" aria-pressed="false">Retro</button></div>
-        <div class="seg" role="group" aria-label="Resa" id="modeSeg"><button id="mMat" aria-pressed="true">Materiale</button><button id="mCut" aria-pressed="false">Linee di taglio</button></div>
-        <div class="seg" role="group" aria-label="Posa" id="poseSeg" hidden><button type="button" id="expBtn" aria-pressed="false">Esplodi</button><button data-pose="flat" aria-pressed="false">Piatta</button><button data-pose="tilt" aria-pressed="true">Inclinata</button><button data-pose="up" aria-pressed="false">Verticale</button></div>
+        <span style="display:inline-flex;gap:6px"><button class="ib" id="undo" type="button" aria-label="Annulla" title="Annulla (Ctrl+Z)">↶</button><button class="ib" id="redo" type="button" aria-label="Ripeti" title="Ripeti (Ctrl+Maiusc+Z)">↷</button></span>
       </div>
       <div class="tools" id="layBar">
-        <span class="csz">Piani</span><div class="seg" role="group" aria-label="Piani" id="laySeg"></div>
+        <div class="seg" role="group" aria-label="Piani" id="laySeg" hidden></div>
         <label class="csz" for="gapSel" id="gapLab">Distanza dal piano sotto <select id="gapSel"><option value="15">15 mm</option><option value="20">20 mm</option><option value="25">25 mm</option><option value="30">30 mm</option><option value="35">35 mm</option><option value="45">45 mm</option><option value="60">60 mm</option></select></label>
         <button class="ib" type="button" id="delLay" style="font-size:15px">Togli piano</button>
       </div>
@@ -93,10 +89,8 @@ button,select,input{font:inherit;color:inherit}
         <div class="seg" role="group" aria-label="Strumento" id="toolSeg">
           <button data-t="move" aria-pressed="true">Sposta</button><button data-t="cut" aria-pressed="false">Angoli</button><button data-t="split" aria-pressed="false">Dividi</button><button data-t="del" aria-pressed="false">Elimina</button>
         </div>
-        <div class="seg" role="group" aria-label="Standard dell'angolo" id="stdSeg"><button data-s="0" title="Angolo vivo (solo raccordo)">Vivo</button><button data-s="S" title="Smusso 45° di 1 passo">45° S</button><button data-s="M" title="Smusso 45° di 2 passi">45° M</button><button data-s="L" title="Smusso 45° di 3 passi">45° L</button><button data-s="R" title="Tondo di raggio 1,5 passi">Tondo</button></div>
-        <span style="display:inline-flex;gap:6px"><button class="ib" id="undo" type="button" aria-label="Annulla" title="Annulla (Ctrl+Z)">↶</button><button class="ib" id="redo" type="button" aria-label="Ripeti" title="Ripeti (Ctrl+Maiusc+Z)">↷</button></span>
       </div>
-      <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Editor della basetta"></svg><canvas id="cv" hidden></canvas></div>
+      <div class="fig" id="fig"><div class="seg posefl" role="group" aria-label="Vista" id="poseSeg" hidden><button type="button" id="expBtn" aria-pressed="false" hidden>Esplodi</button><button data-pose="flat" aria-pressed="false" title="Piatta: la basetta sul tavolo, vista quasi di lato" aria-label="Piatta"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 15.5 7 12h15l-5 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button data-pose="tilt" aria-pressed="true" title="Inclinata" aria-label="Inclinata"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 18 8 7h13l-5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button data-pose="up" aria-pressed="false" title="Verticale: la basetta di fronte" aria-label="Verticale"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div><button class="dlfloat" type="button" id="dlAll" title="Un SVG con tutti i piani affiancati, pronto per il laser"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Scarica file di taglio</button><div class="lrail" id="lrail" aria-label="Piano attivo"><button type="button" id="addLay" class="lradd" title="Aggiungi un piano in cima" aria-label="Aggiungi un piano">+</button><span class="lrt">Piano</span><div class="lrb"><div class="lrn" id="lrNums"></div><input type="range" id="lrIn" min="1" max="1" step="1" value="1" aria-label="Piano attivo: 1 è quello in basso"></div><button type="button" id="lrUp" class="lrup" aria-pressed="true" title="Mostra o nascondi i piani sopra quello selezionato"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path class="strike" d="M4 20 20 4" stroke="currentColor" stroke-width="1.8"/></svg><span>sopra</span></button></div><svg id="svg" role="img" aria-label="Editor della basetta"></svg><canvas id="cv" hidden></canvas></div>
       <p class="hint" id="hint"></p>
       <p class="warn" id="warn"></p>
       <div class="stats" id="stats"></div>
@@ -105,7 +99,13 @@ button,select,input{font:inherit;color:inherit}
   <aside class="ed" id="ed" aria-label="Editor della selezione">
     <div class="phead"><h2 id="edT">Piano</h2><button class="x" type="button" id="edX" aria-label="Chiudi l'editor">×</button></div>
     <div id="edPlate">
-      <div class="erow"><button class="btn ghost" type="button" id="ed2d">Modifica il profilo in 2D</button><button class="btn ghost" type="button" id="edDel">Togli il piano</button></div>
+      <div id="edP2d">
+        <p class="minfo">Trascina un angolo o un lato per cambiare la forma; clicca un angolo per smussarlo o arrotondarlo. Clicca un lato per dividerlo. Con il tasto destro: dividi un lato, aggiungi asole e fori sulla basetta, togli quello che c'è sotto il puntatore (anche con Canc).</p>
+        <div id="foriSeg" hidden></div>
+        <h3 class="eh">Vista</h3>
+        <div class="erow"><div class="seg" role="group" aria-label="Lato" id="sideSeg"><button id="sFr" aria-pressed="true">Fronte</button><button id="sBk" aria-pressed="false">Retro</button></div><div class="seg" role="group" aria-label="Resa" id="modeSeg"><button id="mMat" aria-pressed="true">Materiale</button><button id="mCut" aria-pressed="false">Linee di taglio</button></div></div>
+      </div>
+      <div class="erow"><button class="btn ghost" type="button" id="ed2d">Modifica il profilo in 2D</button><button type="button" id="edDel" hidden></button></div>
       <div class="erow" id="edGapRow"><label for="edGap">Distanza dal piano sotto</label><select id="edGap"><option value="15">15 mm</option><option value="20">20 mm</option><option value="25">25 mm</option><option value="30">30 mm</option><option value="35">35 mm</option><option value="45">45 mm</option><option value="60">60 mm</option></select></div>
       <h3 class="eh">Forma</h3><nav class="presets" id="presets" aria-label="Forma del piano"></nav>
       <div id="edPanel"></div>
@@ -113,6 +113,20 @@ button,select,input{font:inherit;color:inherit}
       <div class="erow"><button class="btn" type="button" id="copy2">Copia SVG</button><button class="btn ghost" type="button" id="dl">Scarica SVG</button></div>
     </div>
     <div id="edMod"></div>
+    <div id="edVert" hidden>
+      <p class="minfo">Trascina l'angolo per spostarlo. Qui scegli come tagliarlo.</p>
+      <div class="cgrid" role="group" aria-label="Forma dell'angolo" id="stdSeg"><button type="button" data-s="0" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 20V5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Vivo</b><small>solo il raccordo di 2 mm</small></span></button><button type="button" data-s="S" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 20V10l5-5h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Smusso piccolo</b><small>45°, 1 passo (10 mm)</small></span></button><button type="button" data-s="M" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 20V14l9-9h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Smusso medio</b><small>45°, 2 passi (20 mm)</small></span></button><button type="button" data-s="L" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 20v-2L18 5h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Smusso grande</b><small>45°, 3 passi (30 mm)</small></span></button><button type="button" data-s="R" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 20v-7a8 8 0 0 1 8-8h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Tondo</b><small>raggio 1,5 passi (15 mm)</small></span></button></div>
+      <button type="button" id="vDel" hidden></button>
+    </div>
+    <div id="edEdge" hidden>
+      <p class="minfo" id="edgeInfo"></p>
+      <div class="cgrid" role="group" aria-label="Dividi il lato" id="edgeSeg"><button type="button" data-e="here"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 16h5l2-6h4l2 6h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Dividi qui</b><small>un tratto da trascinare dove hai cliccato</small></span></button><button type="button" data-e="mid"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 16h18M12 12v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Dividi a metà</b><small>lo stesso, al centro del lato</small></span></button></div>
+      <p class="minfo" style="margin-top:10px">Dividendo, il lato prende un tratto corto (fino a 20 mm) con due angoli: trascinalo fuori per una sporgenza, dentro per una tacca.</p>
+    </div>
+    <div id="edFor" hidden>
+      <p class="minfo">Trascinalo nel profilo per spostarlo: si aggancia alla griglia.</p>
+      <div id="foroBar"></div>
+    </div>
   </aside>
 
 <style>
@@ -137,13 +151,13 @@ select{width:100%;border:1px solid var(--line);background:var(--bg);border-radiu
 .pal{display:none}
 body.full{overflow:hidden}
 body.full>header,body.full .fam,body.full .exp{display:none}
-body.full .work{position:fixed;inset:0;z-index:5;background:var(--bg);padding:12px;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}
+body.full .work{position:fixed;inset:0;z-index:5;background:var(--bg);padding:8px;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}
 body.full.pal-open .work{grid-template-columns:300px minmax(0,1fr)}
 body.full.ed-open .work{grid-template-columns:minmax(0,1fr) 350px}
 body.full.pal-open.ed-open .work{grid-template-columns:300px minmax(0,1fr) 350px}
 body.full .pal{display:none}body.full.pal-open .pal{display:flex}
 .ed{display:none}body.full.ed-open .ed{display:flex}
-.ed{flex-direction:column;gap:6px;background:var(--panel);border-radius:14px;padding:12px 14px 16px;height:calc(100dvh - 24px);overflow:auto}
+.ed{flex-direction:column;gap:6px;background:var(--panel);border-radius:14px;padding:12px 14px 16px;height:calc(100dvh - 16px);overflow:auto}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .phead h2{font-size:20px;margin:2px}
 .x{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);cursor:pointer;font-size:20px;line-height:1;flex:none}
@@ -168,10 +182,43 @@ body.full .pal{display:none}body.full.pal-open .pal{display:flex}
 .fsel{width:auto;min-height:38px;padding:4px 8px;font-size:14px}
 .pnext{display:flex;flex-direction:column;gap:4px;margin-top:4px}
 .pnext div{font-size:13px;color:var(--mute);padding:6px 8px;border:1px dashed var(--line);border-radius:8px}
-.pcard img{width:100%;aspect-ratio:1;object-fit:contain;display:block;pointer-events:none}
+.pcard img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;pointer-events:none}
 body.full .work>section{min-height:0}
-body.full .stage{position:relative;top:0;height:calc(100dvh - 24px);display:flex;flex-direction:column}
+body.full .stage{position:relative;top:0;height:calc(100dvh - 16px);display:flex;flex-direction:column}
 body.full .fig{flex:1;height:auto;min-height:0}
+/* layer slider on the left of the drawing: 1 at the bottom, as the plates are stacked */
+.lrail{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;background:rgba(18,18,17,.82);border:1px solid var(--line);border-radius:12px}
+.lrt{font-size:12px;color:var(--mute)}
+/* 2D editor: no tool rows, the right sidebar shows what is selected */
+#layBar,#tools{display:none!important}
+.cgrid{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.cgrid button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+.cgrid button:hover{border-color:var(--ink)}
+.cgrid button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.cgrid b{display:block;font-size:14px;font-weight:600}
+.cgrid small{display:block;font-size:12px;color:var(--mute)}
+#foroBar label{display:grid;grid-template-columns:7em 1fr 4.2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+#foroBar output{text-align:right;font-variant-numeric:tabular-nums}
+/* view (pose) switch floating bottom left, icons only */
+.posefl{position:absolute;left:16px;bottom:16px;z-index:6;background:rgba(18,18,17,.82)}
+body.full .posefl button{padding:6px 9px;min-height:38px;display:flex;align-items:center}
+.stage:has(#poseSeg:not([hidden])) .warn{left:160px}
+.dlfloat{position:absolute;right:16px;bottom:16px;z-index:6;display:flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;background:var(--ink);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.dlfloat:hover{filter:brightness(.92)}
+.lradd{border:1px solid var(--line);background:none;color:var(--ink);width:30px;height:30px;border-radius:8px;font:400 20px/1 Inter,sans-serif;cursor:pointer;padding:0}
+.lradd:hover{background:#3a3a37}
+.lrb{display:flex;gap:4px;align-items:center}
+.lrn{display:flex;flex-direction:column-reverse;justify-content:space-between}
+.lrn button{border:0;background:none;color:var(--mute);font:600 14px Inter,sans-serif;width:26px;height:26px;border-radius:7px;cursor:pointer;padding:0}
+.lrn button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lrn button:hover{color:var(--ink)}
+.lrn button[aria-pressed=true]:hover{color:var(--bg)}
+.lrup{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:var(--ink);font-size:11px;cursor:pointer;padding:4px 2px;border-radius:7px;margin-top:2px}
+.lrup:hover{background:#3a3a37}
+.lrup .strike{display:none}
+.lrup[aria-pressed=false]{color:var(--mute)}
+.lrup[aria-pressed=false] .strike{display:inline}
+#lrIn{writing-mode:vertical-lr;direction:rtl;width:22px;margin:0;accent-color:var(--red);cursor:pointer}
 body.full .pal .panel{background:none;padding:0 2px 4px;border-radius:0}
 .sbox{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
 .sbox summary{cursor:pointer;font:700 16px Archivo,Inter,sans-serif;padding:6px 2px;list-style:none;display:flex;justify-content:space-between;align-items:center}
@@ -194,22 +241,23 @@ body.full .ib{min-height:36px;min-width:36px;font-size:17px}
 body.full #fullBtn,body.full #delLay{font-size:13px!important}
 body.full .csz{font-size:13px}
 body.full .csz select{min-height:34px;padding:4px 8px;font-size:14px}
-body.full .hint{font-size:12px;padding:0 12px 6px;min-height:0}
+body.full .hint,body.full .stats{display:none}
+body.full .warn{position:absolute;left:12px;right:12px;bottom:12px;width:fit-content;max-width:calc(100% - 270px);padding:8px 12px;border-radius:8px;background:rgba(18,18,17,.88);font-size:13px;z-index:5;pointer-events:none}
 body.full .stats div{padding:6px 12px}
 body.full .stats b{font-size:17px}
 body.full .stats span{font-size:12px}
-.pal{flex-direction:column;gap:4px;background:var(--panel);border-radius:14px;padding:12px 12px 16px;height:calc(100dvh - 24px);overflow:auto;transition:outline-color .15s;outline:2px dashed transparent;outline-offset:-6px}
+.pal{flex-direction:column;gap:4px;background:var(--panel);border-radius:14px;padding:12px 12px 16px;height:calc(100dvh - 16px);overflow:auto;transition:outline-color .15s;outline:2px dashed transparent;outline-offset:-6px}
 .pal.drop{outline-color:var(--red)}
 .pal h2{font-size:20px;margin:2px 2px 0}
 .pal>p{font-size:13px;color:var(--mute);margin:2px 2px 6px}
 .pal h3{font:600 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:10px 2px 6px}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pcard{background:var(--bed);border:1px solid transparent;border-radius:10px;padding:6px 6px 7px;cursor:grab;touch-action:none;user-select:none;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.pcard{background:var(--bed);border:1px solid transparent;border-radius:12px;padding:8px 12px 12px;cursor:grab;touch-action:none;user-select:none;text-align:left;display:flex;flex-direction:column;gap:2px}
 .pcard:hover{border-color:var(--ink)}
 .pcard:active{cursor:grabbing}
-.pcard svg{width:100%;aspect-ratio:1;display:block;pointer-events:none;overflow:visible}
-.pcard b{font-size:13px;font-weight:600;line-height:1.2}
-.pcard span{font-size:12px;color:var(--mute)}
+.pcard svg{width:100%;aspect-ratio:4/3;display:block;pointer-events:none;overflow:visible}
+.pcard b{font-size:16px;font-weight:600;line-height:1.2}
+.pcard span{font-size:13px;color:var(--mute)}
 .dragGhost{position:fixed;left:0;top:0;pointer-events:none;z-index:60;opacity:.9;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .dragGhost svg{width:100%;height:100%;display:block}
 @media(max-width:900px){
@@ -318,8 +366,13 @@ const PRESETS={
  'Tonda':{W:160,H:150,c:['R','R','R','R'],board:true},
  'Striscia':{W:30,H:140,c:[0,'L',0,'L'],board:false}
 };
-const DEF={env:200,T:4,p:10,d:5,grid:'hex',m:5,r:3,gap:25,layers:[],cur:0,poly:[],mods:[],slot:false,sx:100,sy:60,sl:40,sw:14,so:'0',board:true,bx:100,by:100,brot:'0'};
-const LK=['poly','mods','slot','sx','sy','sl','sw','so','board','bx','by','brot','gap'];
+const DEF={env:200,T:4,p:10,d:5,grid:'hex',m:5,r:3,gap:25,layers:[],cur:0,poly:[],mods:[],slot:false,sx:100,sy:60,sl:40,sw:14,so:'0',fori:[],board:true,bx:100,by:100,brot:'0'};
+const LK=['poly','mods','fori','board','bx','by','brot','gap'];
+// extra holes added in the 2D profile: slots {t:'asola',x,y,l,w,a} and round holes {t:'tondo',x,y,d}
+const FORO={asola:{l:40,w:14,a:0},tondo:{d:20}};
+const foroPts=f=>f.t=='tondo'?circPts(f.x,f.y,f.d/2):stadium([f.x,f.y],f.l,f.w,+f.a);
+// the old single slot of a layer (slot, sx, sy, sl, sw, so) becomes a hole of the list
+function migSlot(l){if(!l)return;if(!Array.isArray(l.fori))l.fori=[];if(l.slot)l.fori.push({t:'asola',x:l.sx,y:l.sy,l:l.sl,w:l.sw,a:+l.so});['slot','sx','sy','sl','sw','so'].forEach(k=>delete l[k])}
 const pickL=q=>JSON.parse(JSON.stringify(Object.fromEntries(LK.map(k=>[k,q[k]]))));
 function ensureLayers(q){if(!q.layers||!q.layers.length){q.layers=[pickL(q)];q.cur=0}if(q.gap==null)q.gap=25;return resnapMods(q)}
 const allLayers=q=>q.layers.map((l,i)=>i==q.cur?pickL(q):l);
@@ -330,7 +383,7 @@ function stack(q){
  Ls.forEach((l,i)=>{const lq=lp(q,l);if(i>0)z+=q.T+(+l.gap);out.push({q:lq,g:geo(lq),z,sp:[]})});
  const warn=[];
  for(let i=1;i<out.length;i++){
-  const a=out[i-1],b=out[i],HS=new Set(a.g.holes.map(hkey)),com=b.g.holes.filter(h=>HS.has(hkey(h))),bb=b.g.bb,sp=[];
+  const a=out[i-1],b=out[i],HS=new Set(a.g.holes.map(hkey)),com=b.g.holes.filter(h=>HS.has(hkey(h))&&!onBoard(h,a.q.mods,4)),bb=b.g.bb,sp=[];
   for(const c of [[bb.x0,bb.y0],[bb.x1,bb.y0],[bb.x1,bb.y1],[bb.x0,bb.y1]]){let best=null,bd=1e9;com.forEach(h=>{const d=len(sub(h,c));if(d<bd){bd=d;best=h}});if(best&&!sp.some(x=>hkey(x)==hkey(best)))sp.push(best)}
   b.sp=sp;
   if(sp.length<3)warn.push(`Piano ${i+1}: servono almeno tre fori in comune con il piano sotto per i distanziali.`);
@@ -339,11 +392,11 @@ function stack(q){
  }
  out.warn=warn;return out;
 }
-function shiftLayer(l,dx){l.poly=l.poly.map(q=>[q[0]+dx,q[1]+dx,q[2]]);l.sx+=dx;l.sy+=dx;l.bx+=dx;l.by+=dx;(l.mods||[]).forEach(m=>{m.x+=dx;m.y+=dx})}
-function switchLayer(i){P.layers[P.cur]=pickL(P);Object.assign(P,JSON.parse(JSON.stringify(P.layers[i])));P.cur=i;sel=null;hover=null;syncPanel();update()}
+function shiftLayer(l,dx){l.poly=l.poly.map(q=>[q[0]+dx,q[1]+dx,q[2]]);(l.fori||[]).forEach(f=>{f.x+=dx;f.y+=dx});l.bx+=dx;l.by+=dx;(l.mods||[]).forEach(m=>{m.x+=dx;m.y+=dx})}
+function switchLayer(i){selF=null;foroUI();P.layers[P.cur]=pickL(P);Object.assign(P,JSON.parse(JSON.stringify(P.layers[i])));P.cur=i;sel=null;hover=null;syncPanel();update()}
 function fromPreset(name,env){
- const o=PRESETS[name],q=Object.assign({},DEF,{mods:[],layers:[],cur:0},P?{p:P.p,d:P.d,grid:P.grid,m:P.m,r:P.r,T:P.T}:{},{env,board:o.board&&P?P.board:o.board});q.poly=clean(shape(env,o).map(snapWith(q)));
- if(o.slot){q.slot=true;Object.assign(q,o.slot);const sp=snapWith(q)([q.sx+(env-o.W)/2,q.sy+(env-o.H)/2]);q.sx=sp[0];q.sy=sp[1]}
+ const o=PRESETS[name],q=Object.assign({},DEF,{mods:[],layers:[],cur:0},P?{p:P.p,d:P.d,grid:P.grid,m:P.m,r:P.r,T:P.T}:{},{env,board:false});q.poly=clean(shape(env,o).map(snapWith(q)));
+ q.fori=[];if(o.slot){const sp=snapWith(q)([o.slot.sx+(env-o.W)/2,o.slot.sy+(env-o.H)/2]);q.fori.push({t:'asola',x:sp[0],y:sp[1],l:o.slot.sl,w:o.slot.sw,a:+o.slot.so})}
  return q;
 }
 
@@ -378,21 +431,21 @@ function selfX(poly){const n=poly.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j
 const toPlate=(cs,q)=>{const v=cs.rot=='90'?[-q[1],q[0]]:q;return[cs.c[0]+v[0],cs.c[1]+v[1]]};
 
 function geo(p){
- const o=fillet(expand(p.poly,p.p,p.r),p.r),bb=bbox(o.pts),sl=p.slot?stadium([p.sx,p.sy],p.sl,p.sw,+p.so):null;
- const win=(p.mods||[]).filter(m=>MODS[m.t].disp&&m.mount=='flush').map(m=>rrPts(m.x,m.y,MODS[m.t].disp.gw,MODS[m.t].disp.gh,winR(p)));
+ const o=fillet(expand(p.poly,p.p,p.r),p.r),bb=bbox(o.pts),ex=(p.fori||[]).map(foroPts);
+ const win=(p.mods||[]).filter(m=>MODS[m.t].disp&&m.mount=='flush').map(m=>rrPts(m.x,m.y,...modDims(m),winR(p)));
  const dy=p.grid=='hex'?p.p*Math.sqrt(3)/2:p.p,all=[],E=p.env/2;
  const j0=Math.floor((bb.y0-E)/dy)-1,j1=Math.ceil((bb.y1-E)/dy)+1,i0=Math.floor((bb.x0-E)/p.p)-1,i1=Math.ceil((bb.x1-E)/p.p)+1;
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
   const off=p.grid!='sq'&&(j&1)?p.p/2:0,pt=[E+i*p.p+off,E+j*dy];
   if(!inside(pt,o.pts)||dist(pt,o.pts)<p.m+p.d/2)continue;
-  if(sl&&(inside(pt,sl)||dist(pt,sl)<p.m*.8+p.d/2))continue;
+  if(ex.some(z=>inside(pt,z)||dist(pt,z)<p.m*.8+p.d/2))continue;
   if(win.some(z=>inside(pt,z)||dist(pt,z)<p.m*.8+p.d/2))continue;
   all.push(pt);
  }
  let warn=[],cs=null,slots=[];
  if(selfX(p.poly))warn.push('Il profilo si interseca: sposta i vertici finché i lati non si incrociano più.');
  if(bb.x1-bb.x0>p.env+.01||bb.y1-bb.y0>p.env+.01||bb.x0<-.01||bb.y0<-.01||bb.x1>p.env+.01||bb.y1>p.env+.01)warn.push(`Il profilo esce dall’ingombro massimo di ${p.env} mm.`);
- if(sl&&sl.some(q=>!inside(q,o.pts)||dist(q,o.pts)<3))warn.push('L’asola esce dalla basetta o è a meno di 3 mm dal bordo.');
+ if(ex.some(z=>z.some(q=>!inside(q,o.pts)||dist(q,o.pts)<3)))warn.push('Un foro aggiunto esce dalla basetta o è a meno di 3 mm dal bordo.');
  if(p.board){
   const rot=p.brot,needX=(rot=='90'?CH:CW)+6,needY=(rot=='90'?CW:CH)+6;
   const step=p.grid=='hex'?2*dy:p.grid=='stag'?2*p.p:p.p,sx=Math.ceil(needX/p.p)*p.p,sy=Math.ceil(needY/step)*step;
@@ -404,18 +457,22 @@ function geo(p){
    slots=PASS.map(([c,L,w,a])=>stadium(toPlate(cs,c),L,w,a+(rot=='90'?90:0)));
    const hw=(rot=='90'?CH:CW)/2,hh=(rot=='90'?CW:CH)/2,cc=cs.c;
    if(![[cc[0]-hw,cc[1]-hh],[cc[0]+hw,cc[1]-hh],[cc[0]+hw,cc[1]+hh],[cc[0]-hw,cc[1]+hh]].every(k=>inside(k,o.pts)))warn.push('La case esce dal profilo della basetta.');
-   if(sl&&slots.some(z=>z.some(q=>inside(q,sl))||sl.some(q=>inside(q,z))))warn.push('Un passacavi tocca l’asola.');
+   if(ex.some(e=>slots.some(z=>z.some(q=>inside(q,e))||e.some(q=>inside(q,z)))))warn.push('Un passacavi tocca un foro aggiunto.');
    if((p.mods||[]).some(m=>{const d=MODS[m.t].disp;return d&&m.mount=='flush'&&Math.abs(m.x-cc[0])<hw+(d.gw+16)/2&&Math.abs(m.y-cc[1])<hh+(d.gh+16)/2}))warn.push('Il supporto di un display a filo si sovrappone alla case sul retro.');
   } else warn.push(`La case della board non trova quattro fori della griglia a ${fmt(sx)} × ${fmt(sy)} mm: allarga la basetta o trascina la case altrove.`);
  }
  // round Grove hole under every module (not under flush displays, mounted from the back)
- slots=slots.concat((p.mods||[]).filter(m=>!(MODS[m.t].disp&&m.mount=='flush')).map(m=>MODS[m.t].hole?MODS[m.t].hole(m.x,m.y):circPts(m.x,m.y,(MODS[m.t].gh||GROVE_D)/2)));
+ slots=slots.concat((p.mods||[]).filter(m=>!(MODS[m.t].disp&&m.mount=='flush')).flatMap(m=>{const d=MODS[m.t];return d.board?bHoles(m).map(c=>circPts(c[0],c[1],MB.hd/2,24)):[d.hole?d.hole(m.x,m.y):circPts(m.x,m.y,(d.gh||GROVE_D)/2)]}));
+ (p.mods||[]).filter(m=>MODS[m.t].board).forEach(m=>{const [w,h]=modDims(m),bh=bHoles(m);
+  if(![[-1,-1],[1,-1],[1,1],[-1,1]].every(([sx,sy])=>inside([m.x+sx*(w/2-4),m.y+sy*(h/2-4)],o.pts))||bh.some(c=>dist(c,o.pts)<4))warn.push('La MAInD board esce dalla basetta: spostala verso il centro.');
+  if((p.mods||[]).some(o2=>{if(o2===m)return false;const [w2,h2]=modDims(o2);return Math.abs(o2.x-m.x)<(w+w2)/2&&Math.abs(o2.y-m.y)<(h+h2)/2}))warn.push('Un componente si sovrappone alla MAInD board.');
+  if(ex.some(z=>bh.some(c=>inside(c,z)||dist(c,z)<3)))warn.push('Un foro aggiunto tocca un fissaggio della MAInD board.')});
  const holes=all.filter(pt=>!slots.some(z=>inside(pt,z)||dist(pt,z)<1.5+p.d/2));
- (p.mods||[]).forEach(m=>{const d=MODS[m.t];if(d.riv&&rivOK(m,{holes}).some(v=>!v))warn.push(`${d.n}: ${rivOK(m,{holes}).filter(v=>!v).length==1?'un rivetto non trova':'alcuni rivetti non trovano'} il foro (bordo, asola, case o un altro modulo). Spostalo.`)});
+ (p.mods||[]).forEach(m=>{const d=MODS[m.t];if(d.riv&&rivOK(m,{holes}).some(v=>!v))warn.push(`${d.n}: ${rivOK(m,{holes}).filter(v=>!v).length==1?'un rivetto non trova':'alcuni rivetti non trovano'} il foro (bordo, foro aggiunto, case o un altro modulo). Spostalo.`)});
  if(win.some(z=>z.some(q=>!inside(q,o.pts)||dist(q,o.pts)<3)))warn.push('Una finestra display esce dalla basetta o è troppo vicina al bordo.');
- const hr=p.d/2,a=area(o.pts)-holes.length*Math.PI*hr*hr-(sl?area(sl):0)-slots.concat(win).reduce((t,z)=>t+area(z),0);
- const cut=perim(o.pts)+holes.length*Math.PI*p.d+(sl?perim(sl):0)+slots.concat(win).reduce((t,z)=>t+perim(z),0);
- return {o,bb,sl,holes,cs,slots,win,warn:warn.join(' '),area:a,cut};
+ const hr=p.d/2,a=area(o.pts)-holes.length*Math.PI*hr*hr-ex.reduce((t,z)=>t+area(z),0)-slots.concat(win).reduce((t,z)=>t+area(z),0);
+ const cut=perim(o.pts)+holes.length*Math.PI*p.d+ex.reduce((t,z)=>t+perim(z),0)+slots.concat(win).reduce((t,z)=>t+perim(z),0);
+ return {o,bb,ex,holes,cs,slots,win,warn:warn.join(' '),area:a,cut};
 }
 const zD=z=>z?'M'+z.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+'Z':'';
 // modules
@@ -432,7 +489,8 @@ const DISP={
 const MODS={
  ring24:{n:'Anello LED 24',w:76,h:76,round:1,z:8},
  ring12:{n:'Anello LED 12',w:44,h:44,round:1,z:8},
- btn:{n:'Pulsante LED',w:69,h:33,z:14,riv:1,hole:(x,y)=>tHole(x,y),inv:'pulsante-led'},
+ btn:{n:'Pulsante LED',w:69,h:33,z:20,riv:1,hole:(x,y)=>tHole(x,y),inv:'pulsante-led'},
+ btnS:{n:'Pulsante',w:69,h:33,z:30,riv:1,hole:(x,y)=>rrPts(x-14.55,y,6,11.4,2),inv:'pulsante'},   // Grove Button standard: slot for the cable (and its plug) on the left
  btnL:{n:'Pulsante grande',w:40,h:40,z:9},
  knob:{n:'Encoder',w:69,h:33,z:26,riv:1,inv:'encoder'},
  slider:{n:'Slider',w:80,h:20,z:7},
@@ -441,8 +499,25 @@ const MODS={
  tof:{n:'Sensore di distanza',w:20,h:20,z:6},
  servo:{n:'Servo con aletta',w:40,h:30,z:18},
  oled:{n:'Display OLED 0,96"',w:40,h:30,z:8,disp:{gw:28,gh:16}},
- lcd:{n:'Display LCD 16×2',w:90,h:40,z:10,disp:{gw:72,gh:22}}
+ lcd:{n:'Display LCD 16×2',w:90,h:40,z:10,disp:{gw:72,gh:22}},
+ maind:{n:'MAInD board',w:62,h:75,z:25,board:1}
 };
+// MAInD board V1.0 (github.com/maind-supsi/maind-board): 62 x 75, four Ø3 holes at x ±27, y −33.6 / +33.5 (BH).
+// It stands on top of a plate (an inner one, under another plate) on four M3 standoffs: the plate gets four Ø3.2 holes.
+// z 25 = standoff 6 + board 1.6 + sockets 8.5 + Arduino Nano with its pins and USB (estimate). m.rot = 1: turned by 90°.
+const MB={so:6,hd:3.2};
+// parts of the MAInD board in plan coordinates (centre of the board, y down), from its pick-and-place file:
+// Grove sockets (HY2.0 vertical, housing 9.9 x 5, h 6), female headers (h 8.5) [x, y, pins, rows, along y],
+// USB-C, and the Arduino Nano on the 2 x 15 sockets
+const GY=[-24.32,-12.23,-.16,11.9,23.97];
+const MBP={
+ grove:[...GY.map(y=>[-27.31,y,1]),...GY.map(y=>[27.3,y,1]),[-10.11,33.74,0],[10.24,33.74,0]],
+ hdr:[...GY.map(y=>[-22.86,y,4,1,1]),...GY.map(y=>[22.86,y,4,1,1]),[-8.89,-13.5,15,2,1],[8.89,-13.5,15,2,1],[-10.1,29.3,4,1,0],[10.22,29.3,4,1,0],[0,11.9,6,1,0],
+      [-14.61,18.8,3,1,1],[-5.59,18.8,3,1,1],[5.58,18.8,3,1,1],[14.6,18.8,3,1,1]],
+ usb:[0,-32.55],nano:[0,-13.5,18,43.2]
+};
+const bHoles=m=>BH.map(([x,y])=>m.rot?[m.x-y,m.y+x]:[m.x+x,m.y+y]);
+const onBoard=(pt,mods,mg=0)=>(mods||[]).some(m=>{if(!MODS[m.t].board)return false;const [w,h]=modDims(m);return Math.abs(pt[0]-m.x)<w/2+mg&&Math.abs(pt[1]-m.y)<h/2+mg});
 const RIV=[[-25,-8.66],[25,-8.66],[-25,8.66],[25,8.66]];   // rivets of the 69 x 33 plinth: ±2.5 pitches, ±1 row
 const rivOK=(m,g)=>RIV.map(([dx,dy])=>!g||g.holes.some(h=>Math.abs(h[0]-m.x-dx)<.05&&Math.abs(h[1]-m.y-dy)<.05));
 const rivSvg=(m,ok)=>RIV.map(([dx,dy],k)=>{const x=m.x+dx,y=m.y+dy,c=ok&&!ok[k]?'#e5251b':'#262625';return `<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#111" stroke-width=".4"/><circle cx="${x}" cy="${y}" r="2.4" fill="#1a1a19"/><path d="M${x-1.6} ${y}h3.2M${x} ${y-1.6}v3.2" stroke="#3a3a38" stroke-width=".6"/>`}).join('');
@@ -460,7 +535,7 @@ let SHOWFIT=null;const FITC={};
 function fitList(q,t,skip){
  const d=MODS[t];if(!d||!d.riv)return null;
  const others=(q.mods||[]).filter((_,k)=>k!==skip);
- const key=[t,JSON.stringify(others.map(m=>[m.t,m.x,m.y,m.mount])),JSON.stringify(q.poly),q.slot,q.sx,q.sy,q.sl,q.sw,q.so,q.board,q.bx,q.by,q.brot,q.p,q.d,q.m,q.r,q.grid,q.env].join('|');
+ const key=[t,JSON.stringify(others.map(m=>[m.t,m.x,m.y,m.mount])),JSON.stringify(q.poly),JSON.stringify(q.fori),q.board,q.bx,q.by,q.brot,q.p,q.d,q.m,q.r,q.grid,q.env].join('|');
  if(FITC.key===key)return FITC.list;
  const gg=geo(Object.assign({},q,{mods:others})),K=v=>Math.round(v[0]*20)+','+Math.round(v[1]*20),HS=new Set(gg.holes.map(K)),w=d.w,h=d.h;
  const list=gg.holes.filter(c=>RIV.every(([dx,dy])=>HS.has(K([c[0]+dx,c[1]+dy])))
@@ -473,7 +548,9 @@ function fitSnap(q,t,skip,pt){
  const L=fitList(q,t,skip);if(L&&L.length){let b=null,bd=1e9;for(const c of L){const dd=Math.hypot(c[0]-pt[0],c[1]-pt[1]);if(dd<bd){bd=dd;b=c}}return[b[0],b[1]]}
  return modSnap(q)(pt);
 }
-const modDims=m=>{const d=MODS[m.t];return d.disp&&m.mount=='flush'?[d.disp.gw,d.disp.gh]:[d.w,d.h]};
+// m.rot = 1: turned by 90° (not the riveted modules, whose rivets follow the grid, nor the round ones)
+const canRot=m=>{const d=MODS[m.t];return !d.riv&&!d.round};
+const modDims=m=>{const d=MODS[m.t],b=d.disp&&m.mount=='flush'?[d.disp.gw,d.disp.gh]:[d.w,d.h];return m.rot&&canRot(m)?[b[1],b[0]]:b};
 const winR=q=>Math.max(2,q.r);
 const GROVE_D=18; // round hole under each module for the Grove connector, plug and cable
 // T hole under the LED button (scad/button_led_module.scad): LED IN and LED OUT across, BTN towards -y (up on the drawing)
@@ -481,9 +558,9 @@ const tHole=(x,y,A=[14.4,5.6],B=[5.6,11.5],r=1.5,n=5)=>{const pts=[],arc=(cx,cy,
  arc(A[0]-r,A[1]-r,0);arc(-A[0]+r,A[1]-r,Math.PI/2);arc(-A[0]+r,-A[1]+r,Math.PI);pts.push([x-B[0],y-A[1]]);arc(-B[0]+r,-B[1]+r,Math.PI);arc(B[0]-r,-B[1]+r,-Math.PI/2);pts.push([x+B[0],y-A[1]]);arc(A[0]-r,-A[1]+r,-Math.PI/2);return pts};
 const circPts=(x,y,r,n=48)=>Array.from({length:n},(_,k)=>[x+r*Math.cos(2*Math.PI*k/n),y+r*Math.sin(2*Math.PI*k/n)]);
 function lcdText(x,y,t){const L=(t||'PERMESSO?|SI   NO').split('|');return `<g font-family="ui-monospace,Menlo,monospace" font-size="5.4" fill="#eef5ff" letter-spacing=".4"><text x="${x-32}" y="${y-1.5}">${L[0]}</text><text x="${x-32}" y="${y+6.5}">${L[1]||''}</text></g>`}
-function modSvg(m,q,cut){return modBody(m,q,cut)+(!cut&&m.lab?engrave(m):'')}
-function engrave(m){const [w,h]=modDims(m);return `<text x="${m.x}" y="${m.y+h/2+6.2}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="4" letter-spacing=".6" fill="#8f8f8a">${m.lab}</text>`}
+function modSvg(m,q,cut){return modBody(m,q,cut)}
 function modBody(m,q,cut){
+ if(m.rot&&canRot(m)&&!MODS[m.t].board)return `<g transform="rotate(90 ${m.x} ${m.y})">${modBody(Object.assign({},m,{rot:0}),q,cut)}</g>`;
  const d=MODS[m.t],x=m.x,y=m.y,[w,h]=modDims(m);MW=(typeof PTCOL!='undefined'&&PTCOL[m.body||BODY])||'#f4f4f1';ML=shade(MW,-.2);
  if(cut){if(d.disp&&m.mount=='flush')return '';return d.round?`<circle cx="${x}" cy="${y}" r="${w/2}" fill="none" stroke="var(--mute)" stroke-width=".5" stroke-dasharray="2 2"/>`:rr(x,y,w,h,8,'fill="none" stroke="var(--mute)" stroke-width=".5" stroke-dasharray="2 2"')}
  if(d.disp){
@@ -495,6 +572,7 @@ function modBody(m,q,cut){
  switch(m.t){
   case 'ring24':case 'ring12':{const R=w/2,rm=m.t=='ring24'?31:16.5,sw=m.t=='ring24'?6:4;return `<circle cx="${x}" cy="${y}" r="${R}" fill="${MW}" stroke="${ML}" stroke-width=".4" filter="url(#msh)"/><circle cx="${x}" cy="${y}" r="${rm}" fill="none" stroke="${GL}" stroke-width="${sw+3}" opacity=".55" filter="url(#gl)"/><circle cx="${x}" cy="${y}" r="${rm}" fill="none" stroke="#fff3d6" stroke-width="${sw}"/><circle cx="${x}" cy="${y}" r="${rm-sw/2-1.2}" fill="${MW}" stroke="${ML}" stroke-width=".3"/>`}
   case 'btn':case 'btnL':{const r=m.t=='btn'?10:14;return mbase(x,y,w,h)+`<circle cx="${x}" cy="${y}" r="${r+1.4}" fill="#e4e4df"/><circle cx="${x}" cy="${y}" r="${r}" fill="${MW}" stroke="${ML}" stroke-width=".4"/><circle cx="${x-r*.25}" cy="${y-r*.25}" r="${r*.55}" fill="#fff" opacity=".7"/>`}
+  case 'maind':return boardSvg({c:[x,y],rot:m.rot?'90':'0'})+bHoles(m).map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="2.9" fill="#cfcfca" stroke="#9a9a95" stroke-width=".4"/><circle cx="${c[0]}" cy="${c[1]}" r="1.4" fill="#55554f"/>`).join('');
   case 'knob':return mbase(x,y,w,h)+`<circle cx="${x}" cy="${y}" r="11" fill="#e8e8e3" stroke="${ML}" stroke-width=".4"/><circle cx="${x}" cy="${y}" r="9" fill="${MW}"/><path d="M${x} ${y-8}v5" stroke="#9d9d98" stroke-width="1.2" stroke-linecap="round"/>`;
   case 'slider':return mbase(x,y,w,h)+rr(x,y,62,2.6,1.3,'fill="#2a2a28"')+rr(x+10,y,8,13,2.5,`fill="${MW}" stroke="${ML}" stroke-width=".5"`);
   case 'ledbar':{let b='';for(let i=0;i<10;i++){const on=i<6;b+=rr(x-22.5+i*5,y,3.4,10,1,`fill="${on?'#fff3d6':'#e2e2dd'}"`)+(on?rr(x-22.5+i*5,y,4.5,11,1.5,`fill="${GL}" opacity=".35" filter="url(#gl)"`):'')}return mbase(x,y,w,h)+b}
@@ -509,7 +587,7 @@ const holesD=(hs,d)=>hs.map(h=>`M${(h[0]+d/2).toFixed(2)} ${h[1].toFixed(2)}a${d
 
 // state
 let P;
-const full=true;let view='2d',mode='mat',pose='tilt',side='front',tool='move',hover=null,drag=null,V={k:1,ox:0,oy:0},std='S',sel=null;
+const full=true;let upHid=false;const shown=i=>!upHid||i<=P.cur;let view='2d',mode='mat',pose='tilt',side='front',tool='move',hover=null,drag=null,V={k:1,ox:0,oy:0},std='S',sel=null;
 function stdSync(){const c=sel!=null&&P.poly[sel]?(P.poly[sel][2]||0):std;document.querySelectorAll('#stdSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s)===String(c)))}
 const UNDO=[],REDO=[];
 function snap(){return JSON.stringify(P)}
@@ -518,10 +596,8 @@ function undoBtns(){$('undo').disabled=!UNDO.length;$('redo').disabled=!REDO.len
 
 // panel
 const F=[
- {g:'Basetta',sel:['env','Ingombro',[['150','Max 150 × 150 mm'],['200','Max 200 × 200 mm'],['250','Max 250 × 250 mm']]],items:[['T','Spessore',3,6,1],['r','Raccordo',0,10,.5]]},
- {g:'Griglia fori',sel:['grid','Tipo',[['hex','Sfalsata esagonale'],['stag','Sfalsata quadrata'],['sq','Dritta']]],items:[['p','Passo',8,20,1],['d','Diametro',2,6,.1],['m','Margine',3,15,.5]]},
- {g:'Asola',tog:['slot','Attiva'],items:[['sl','Lunghezza',12,120,1],['sw','Larghezza',6,40,1]],sel2:['so','Orientamento',[['0','Orizzontale'],['90','Verticale'],['45','A 45°']]],note:'Per spostarla, trascinala sul disegno.',dep:'slot'},
- {g:'MAInD board',tog:['board','Case sul retro'],items:[],sel2:['brot','Orientamento',[['0','Verticale'],['90','Orizzontale']]],note:'Trascina la case sul disegno: si aggancia a quattro fori della griglia.',dep:'board'}
+ {g:'Basetta',sel:['env','Ingombro',[['150','Max 150 × 150 mm'],['200','Max 200 × 200 mm'],['250','Max 250 × 250 mm']]],items:[['r','Raccordo',0,10,.5]],note:'MDF nero da 4 mm.'},
+ {g:'Griglia fori',items:[['m','Margine',3,15,.5]],note:'Fori Ø5 su griglia sfalsata esagonale a passo 10 mm, fissa: è la griglia del kit, quella in cui cadono i rivetti dei moduli.'},
 ];
 function buildPanel(){
  const sel=s=>`<div class="row"><label for="k_${s[0]}">${s[1]}</label><select id="k_${s[0]}" style="grid-column:2/4">${s[2].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
@@ -529,16 +605,19 @@ function buildPanel(){
 }
 function syncPanel(){
  for(const k in P){const el=$('k_'+k);if(!el)continue;if(el.type=='checkbox')el.checked=P[k];else el.value=P[k];const o=$('o_'+k);if(o)o.textContent=fmt(P[k])+' mm'}
- $('g_slot').classList.toggle('off',!P.slot);$('g_board').classList.toggle('off',!P.board);
+
 }
 
 // 2D
 function boardSvg(cs){
- const gold='#d4a72c',grove=[-24.5,-12.4,-.2,11.9,24.1];
- let pads='';for(let i=0;i<15;i++){const y=-31.3+i*2.54;pads+=`M-10.16 ${y}h0M-7.62 ${y}h0M7.62 ${y}h0M10.16 ${y}h0`}
- return `<g transform="translate(${cs.c[0]} ${cs.c[1]}) rotate(${cs.rot=='90'?90:0})"><rect x="-31" y="-37.5" width="62" height="75" rx="4" fill="#232320"/>
- ${grove.map(y=>`<rect x="-30.5" y="${y-4.8}" width="5.4" height="9.7" rx=".6" fill="#f4f4f1"/><rect x="25.1" y="${y-4.8}" width="5.4" height="9.7" rx=".6" fill="#f4f4f1"/>`).join('')}
- <rect x="-15.6" y="31.6" width="9.7" height="5.4" rx=".6" fill="#f4f4f1"/><rect x="5.9" y="31.6" width="9.7" height="5.4" rx=".6" fill="#f4f4f1"/><path d="${pads}" stroke="${gold}" stroke-width="1.5" stroke-linecap="round"/></g>`;
+ const gold='#d4a72c',P2=2.54;let b=`<rect x="-31" y="-37.5" width="62" height="75" rx="4" fill="#121212" stroke="#2c2c2a" stroke-width=".4"/>`;
+ b+=BH.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.9" fill="${gold}"/>`).join('');
+ MBP.hdr.forEach(([x,y,n,r,v])=>{const L=n*P2,W=r*P2,w=v?W:L,h=v?L:W;b+=`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx=".3" fill="#1d1d1c" stroke="#3a3a38" stroke-width=".3"/>`;
+  let d='';for(let i=0;i<n;i++)for(let k=0;k<r;k++){const a=(i-(n-1)/2)*P2,c=(k-(r-1)/2)*P2;d+=v?`M${x+c} ${y+a}h0`:`M${x+a} ${y+c}h0`}b+=`<path d="${d}" stroke="#050505" stroke-width="1" stroke-linecap="square"/>`});
+ MBP.grove.forEach(([x,y,v])=>{const w=v?5:9.9,h=v?9.9:5;b+=`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx=".5" fill="#f4f4f1" stroke="#c9c9c4" stroke-width=".3"/><rect x="${x-w/2+.8}" y="${y-h/2+.8}" width="${w-1.6}" height="${h-1.6}" rx=".3" fill="#e2e2dd"/>`});
+ b+=`<rect x="${MBP.usb[0]-4.5}" y="${MBP.usb[1]-3.7}" width="9" height="7.4" rx="1.2" fill="#b9bcbc"/>`;
+ const [nx,ny,nw,nh]=MBP.nano;b+=`<rect x="${nx-nw/2}" y="${ny-nh/2}" width="${nw}" height="${nh}" rx=".6" fill="#0f7f86"/><rect x="${nx-4}" y="${ny-nh/2-1.5}" width="8" height="6" rx=".6" fill="#c4c6c6"/><rect x="${nx-3}" y="${ny-3}" width="6" height="6" fill="#1a1a1a" transform="rotate(45 ${nx} ${ny})"/>`;
+ return `<g transform="translate(${cs.c[0]} ${cs.c[1]}) rotate(${cs.rot=='90'?90:0})">${b}</g>`;
 }
 function caseSvg(cs,m,hl){
  const c=cs.c,hw=(cs.rot=='90'?CH:CW)/2,hh=(cs.rot=='90'?CW:CH)/2;
@@ -558,15 +637,15 @@ function draw2d(){
  const cut=mode=='cut',back=side=='back',bb=G.bb,X=x=>ox+x*k,Y=y=>oy+y*k;
  let dots='';const st=E>150?20:10;for(let x=0;x<=E;x+=st)for(let y=0;y<=E;y+=st)dots+=`M${x} ${y}h0`;
  const mir=back&&!cut?`translate(${E} 0) scale(-1 1)`:'';
- const caseHl=hover&&hover.t=='case'||drag&&drag.t=='case',slotHl=hover&&hover.t=='slot'||drag&&drag.t=='slot';
+ const caseHl=hover&&hover.t=='case'||drag&&drag.t=='case',foroHl=[hover&&hover.t=='foro'?hover.i:-1,drag&&drag.t=='foro'?drag.i:-1,selF!=null?selF:-1];
  s.innerHTML=`<defs>${DEFS}<filter id="sh" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".25"/></filter><clipPath id="pc"><path d="${G.slots.map(zD).join('')}"/></clipPath></defs>
  <g transform="translate(${ox} ${oy}) scale(${k})"><path d="${dots}" stroke="var(--dot)" stroke-width="${2.2/k}" stroke-linecap="round"/>
  <rect width="${E}" height="${E}" fill="none" stroke="var(--mute)" stroke-width="${1/k}" stroke-dasharray="${4/k} ${4/k}"/>
  <g transform="${mir}">
   ${!back&&P.cur>0?`<path d="${ST[P.cur-1].g.o.d}" fill="var(--mdf)" opacity=".22"/>`:''}
   ${!cut&&!back&&G.cs?`<g clip-path="url(#pc)">${boardSvg(G.cs)}</g>`:''}
-  <path d="${G.o.d} ${zD(G.sl)} ${G.slots.map(zD).join('')} ${G.win.map(zD).join('')} ${holesD(G.holes,P.d)}" fill-rule="evenodd" fill="${cut?'none':'var(--mdf)'}" stroke="${cut?'var(--red)':'var(--edge)'}" stroke-width="${(cut?1.2:1)/k}" ${cut?'':'filter="url(#sh)"'}/>
-  ${G.sl&&slotHl&&!back?`<path d="${zD(G.sl)}" fill="none" stroke="var(--red)" stroke-width="${2/k}"/>`:''}
+  <path d="${G.o.d} ${G.ex.map(zD).join('')} ${G.slots.map(zD).join('')} ${G.win.map(zD).join('')} ${holesD(G.holes,P.d)}" fill-rule="evenodd" fill="${cut?'none':'var(--mdf)'}" stroke="${cut?'var(--red)':'var(--edge)'}" stroke-width="${(cut?1.2:1)/k}" ${cut?'':'filter="url(#sh)"'}/>
+  ${!back?G.ex.filter((_,i)=>foroHl.includes(i)).map(z=>`<path d="${zD(z)}" fill="none" stroke="var(--red)" stroke-width="${2/k}"/>`).join(''):''}
   ${back&&!cut?P.mods.filter(m=>MODS[m.t].disp&&m.mount=='flush').map(m=>{const d=MODS[m.t].disp;return rr(m.x,m.y,d.gw+16,d.gh+16,8,'fill="#f2f2ef" stroke="#c9c9c4" stroke-width=".5"')+`<circle cx="${m.x-d.gw/2-4}" cy="${m.y}" r="1.6" fill="#9a9a95"/><circle cx="${m.x+d.gw/2+4}" cy="${m.y}" r="1.6" fill="#9a9a95"/>`}).join(''):''}
   ${G.cs?caseSvg(G.cs,cut?'cut':side,caseHl):''}
   ${!back&&!cut&&SHOWFIT?SHOWFIT.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="2.6" fill="#3ecf6e"/>`).join(''):''}
@@ -583,9 +662,9 @@ function draw2d(){
 function overlay(){
  const {k,ox,oy}=V,X=x=>ox+x*k,Y=y=>oy+y*k,pl=P.poly,n=pl.length;let h='';
  const hv=hover||{};
- if(hv.t=='e'||drag&&drag.t=='e'){const i=drag&&drag.t=='e'?drag.i:hv.i,a=pl[i],b=pl[(i+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],nn=nrm([b[1]-a[1],a[0]-b[0]]);
+ if(hv.t=='e'||drag&&drag.t=='e'||selE&&pl[selE.i]){const i=drag&&drag.t=='e'?drag.i:hv.t=='e'?hv.i:selE.i,a=pl[i],b=pl[(i+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],nn=nrm([b[1]-a[1],a[0]-b[0]]);
   h+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>`;
-  h+=`<text x="${X(m[0])+nn[0]*22}" y="${Y(m[1])+nn[1]*22+5}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bed);stroke-width:5px">${fmt(len(sub(b,a)))} mm</text>`;
+  if(hv.t=='e'||drag&&drag.t=='e')h+=`<text x="${X(m[0])+nn[0]*22}" y="${Y(m[1])+nn[1]*22+5}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bed);stroke-width:5px">${fmt(len(sub(b,a)))} mm</text>`;
   if(tool=='split'&&hv.at){h+=`<circle cx="${X(hv.at[0])}" cy="${Y(hv.at[1])}" r="5" fill="var(--red)"/>`}}
  pl.forEach((q,i)=>{const on=hv.t=='v'&&hv.i==i||drag&&drag.t=='v'&&drag.i==i,sl=sel===i,c=q[2]||0,t=STD[c].t,s2=on||sl?7:5,x=X(q[0]),y=Y(q[1]),fill=on||sl?'var(--red)':'#fff',strk=on||sl?'#fff':'var(--red)';
   if(c){const A=pl[(i+n-1)%n],B=pl[(i+1)%n];h+=`<path d="M${X(A[0]+(q[0]-A[0])*.82)} ${Y(A[1]+(q[1]-A[1])*.82)}L${x} ${y}L${X(B[0]+(q[0]-B[0])*.82)} ${Y(B[1]+(q[1]-B[1])*.82)}" fill="none" stroke="var(--red)" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>`}
@@ -606,8 +685,8 @@ function hit(m,e){
  let bi=-1,bd=R;pl.forEach((q,i)=>{const d=len(sub(q,m));if(d<bd){bd=d;bi=i}});if(bi>=0)return{t:'v',i:bi};
  let ei=-1,ed=R*.9,at=null;for(let i=0;i<n;i++){const [d,t]=segDist(m,pl[i],pl[(i+1)%n]);if(d<ed){ed=d;ei=i;at=add(pl[i],mul(sub(pl[(i+1)%n],pl[i]),t))}}if(ei>=0)return{t:'e',i:ei,at};
  if(tool=='move'||tool=='del'){for(let i=P.mods.length-1;i>=0;i--){const md=P.mods[i],[w,h]=modDims(md);if(MODS[md.t].round?len(sub(m,[md.x,md.y]))<w/2:Math.abs(m[0]-md.x)<w/2&&Math.abs(m[1]-md.y)<h/2)return{t:'mod',i}}}
+ if(tool=='move'||tool=='del'){for(let i=G.ex.length-1;i>=0;i--)if(inside(m,G.ex[i]))return{t:'foro',i}}
  if(tool=='move'){
-  if(G.sl&&inside(m,G.sl))return{t:'slot'};
   if(G.cs){const c=G.cs.c,hw=(G.cs.rot=='90'?CH:CW)/2,hh=(G.cs.rot=='90'?CW:CH)/2;if(Math.abs(m[0]-c[0])<hw&&Math.abs(m[1]-c[1])<hh)return{t:'case'}}
  }
  return null;
@@ -626,18 +705,20 @@ function render(){ST=stack(P);G=ST[P.cur].g;if(view=='axo')drawAxo();else if(vie
 function onDown(e){
  if(view=='axo'){stageDown(e);$('svg').setPointerCapture(e.pointerId);return}
  if(view!='2d'||side=='back')return;
- const m=toMM(e),h=hit(m,e);if(!h){if(sel!=null){sel=null;stdSync();redraw()}if(tool=='move'&&inside(m,G.o.pts))select({li:P.cur,j:-1});else if(selO)select(null);return}
+ const m=toMM(e),h=hit(m,e);selE=null;if(selF!=null&&!(h&&h.t=='foro')){selF=null;foroUI();redraw()}if(!h){if(sel!=null){sel=null;stdSync();redraw()}if(tool=='move'&&inside(m,G.o.pts))select({li:P.cur,j:-1});else if(selO)select(null);return}
  e.preventDefault();
+ if(h.t!='mod'&&selO&&selO.t=='mod')selO={t:'plate'};
  if(tool=='cut'&&h.t=='v'){push();const cur=P.poly[h.i][2]||0;setCorner(h.i,cur===std&&std!==0?0:std);sel=h.i;hover=null;update();return}
  if(tool=='split'&&h.t=='e'){push();splitAt(h.i,h.at);hover=null;update();return}
  if(tool=='del'&&h.t=='mod'){push();P.mods.splice(h.i,1);hover=null;update();return}
+ if(tool=='del'&&h.t=='foro'){push();P.fori.splice(h.i,1);selF=null;hover=null;update();return}
  if(tool=='del'&&h.t=='v'){if(P.poly.length<=3)return;push();sel=null;P.poly.splice(h.i,1);P.poly=clean(P.poly);hover=null;update();return}
  if(tool!='move')return;
  const now=performance.now(),same=lastDown&&now-lastDown.t<380&&lastDown.h.t==h.t&&lastDown.h.i==h.i;lastDown={t:now,h};
  if(same&&(h.t=='v'||h.t=='e'||h.t=='mod')){lastDown=null;onDbl(e,h);return}
  sel=h.t=='v'?h.i:null;stdSync();
  push();
- drag={t:h.t,i:h.i,start:m,poly:P.poly.map(q=>q.slice()),sx:P.sx,sy:P.sy,bx:P.bx,by:P.by,mods:JSON.parse(JSON.stringify(P.mods))};
+ drag={t:h.t,i:h.i,start:m,poly:P.poly.map(q=>q.slice()),fori:JSON.parse(JSON.stringify(P.fori||[])),bx:P.bx,by:P.by,mods:JSON.parse(JSON.stringify(P.mods))};
  $('svg').setPointerCapture(e.pointerId);redraw();
 }
 function onMove(e){
@@ -656,12 +737,12 @@ function onMove(e){
   const seg=[...(na?[[na[0],na[1],a[2]]]:[a.slice(0,2).concat(std),[a2[0],a2[1],std]]),...(nbq?[[nbq[0],nbq[1],b[2]]]:[[b2[0],b2[1],std],b.slice(0,2).concat(std)])],rot=o.slice(i).concat(o.slice(0,i));
   const SP=snapWith(P);P.poly=seg.map(SP).concat(rot.slice(2).map(x=>x.slice()));
  }
- else if(drag.t=='slot'){const sp=snapWith(P)([drag.sx+dl[0],drag.sy+dl[1]]);P.sx=sp[0];P.sy=sp[1]}
+ else if(drag.t=='foro'){const o0=drag.fori[drag.i],sp=snapWith(P)([o0.x+dl[0],o0.y+dl[1]]);P.fori[drag.i].x=sp[0];P.fori[drag.i].y=sp[1]}
  else if(drag.t=='case'){P.bx=drag.bx+dl[0];P.by=drag.by+dl[1]}
  else if(drag.t=='mod'){const o0=drag.mods[drag.i],sp=fitSnap(P,o0.t,drag.i,[o0.x+dl[0],o0.y+dl[1]]);SHOWFIT=fitList(P,o0.t,drag.i);P.mods[drag.i].x=sp[0];P.mods[drag.i].y=sp[1];$('pal').classList.toggle('drop',full&&overPal(e))}
  redraw();
 }
-function onUp(e){if(cy){carryUp(e);return}if(view=='axo'){stageUpP(e);return}if(!drag)return;const d=drag;drag=null;SHOWFIT=null;if(d.t=='mod'){const o=d.mods[d.i],n=P.mods[d.i];if(n&&o.x==n.x&&o.y==n.y&&!(e&&overPal(e))){if(UNDO.length&&snap()===UNDO[UNDO.length-1])UNDO.pop();undoBtns();select({li:P.cur,j:d.i});return}}$('pal').classList.remove('drop');if(d.t=='mod'&&full&&e&&overPal(e)){P.mods.splice(d.i,1);hover=null;undoBtns();update();return}P.poly=clean(P.poly);if(snap()===UNDO[UNDO.length-1])UNDO.pop();if(d.t=='case'&&G&&G.cs){P.bx=G.cs.c[0];P.by=G.cs.c[1]}undoBtns();update()}
+function onUp(e){if(cy){carryUp(e);return}if(view=='axo'){stageUpP(e);return}if(!drag)return;const d=drag;drag=null;SHOWFIT=null;if(d.t=='e'&&JSON.stringify(d.poly)===JSON.stringify(P.poly)){sel=null;selF=null;selE={i:d.i,at:d.start};if(selO&&selO.t=='mod')selO={t:'plate'}}if(d.t=='foro'){selF=d.i;foroUI()}if(d.t=='mod'){const o=d.mods[d.i],n=P.mods[d.i];if(n&&o.x==n.x&&o.y==n.y&&!(e&&overPal(e))){if(UNDO.length&&snap()===UNDO[UNDO.length-1])UNDO.pop();undoBtns();select({li:P.cur,j:d.i});return}}$('pal').classList.remove('drop');if(d.t=='mod'&&full&&e&&overPal(e)){P.mods.splice(d.i,1);hover=null;undoBtns();update();return}P.poly=clean(P.poly);if(snap()===UNDO[UNDO.length-1])UNDO.pop();if(d.t=='case'&&G&&G.cs){P.bx=G.cs.c[0];P.by=G.cs.c[1]}undoBtns();update()}
 function onDbl(e,h){
  if(h.t=='mod'){const md=P.mods[h.i];if(MODS[md.t].disp){push();md.mount=md.mount=='flush'?'addon':'flush';update()}return}
  if(h.t=='v'){push();cycleCorner(h.i);sel=h.i;stdSync();update()}else if(h.t=='e'){push();splitAt(h.i,h.at);update()}
@@ -678,7 +759,7 @@ const PBR={
  white:{color:'#e7e2d7',roughness:.8,metalness:0,sheen:.3},module:{color:'#e7e2d7',roughness:.8,metalness:0,sheen:.3},acc:{color:'#2e2e2d',roughness:.8,metalness:0,sheen:.3},
  spacer:{color:'#f2f2ef',roughness:.7,metalness:0},
  pcb:{color:'#1f5c34',roughness:.38,metalness:0,clearcoat:.6,clearcoatRoughness:.25},metal:{color:'#c8c8c4',roughness:.38,metalness:1},
- conn:{color:'#f2eee2',roughness:.5,metalness:0},rivet:{color:'#262625',roughness:.5,metalness:0,clearcoat:.1},plate:{color:'#1b1b1a',roughness:.92,metalness:0},
+ conn:{color:'#f2eee2',roughness:.5,metalness:0},cable:{color:'#3a3a38',roughness:.6,metalness:0},rivet:{color:'#262625',roughness:.5,metalness:0,clearcoat:.1},plate:{color:'#1b1b1a',roughness:.92,metalness:0},
  glass:{color:'#0d0f11',roughness:.05,metalness:0,clearcoat:1},led:{color:'#fffbe8',roughness:.3,emissive:'#ffc94d',emissiveIntensity:.9},
  diff:{color:'#f4f2ec',roughness:.55,metalness:0,transparent:true,opacity:.88,emissive:'#fff1d6',emissiveIntensity:.12}
 };
@@ -712,7 +793,7 @@ function applyExplode(){if(!mesh)return;mesh.traverse(o=>{if(o.userData&&o.userD
 function animExplode(){if(expRaf)return;const st=()=>{EXP+=(EXPT-EXP)*.14;if(Math.abs(EXPT-EXP)<.002)EXP=EXPT;applyExplode();render3d();expRaf=EXP!=EXPT?requestAnimationFrame(st):0};expRaf=requestAnimationFrame(st)}
 
 // 3D
-let R,S,Cm,CmP,CmO,grp,mesh,dragging=false,rx=.35,ry=-.55,lx=0,ly=0,ortho=false,ay=.55,el=.6;   // ortho: axonometric view, orthographic camera
+let R,S,Cm,CmP,CmO,grp,mesh,dragging=false,rx=.35,ry=-.55,pe=.95,lx=0,ly=0,ortho=false,ay=.55,el=.6;   // ortho: axonometric view, orthographic camera
 function init3d(){
  if(R||!window.THREE)return;
  const cv=$('cv');R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -722,16 +803,20 @@ function init3d(){
  S.add(new THREE.HemisphereLight(0xfffaf2,0xcfcac0,S.environment?.32:.8));const dl=new THREE.DirectionalLight(0xfff3e2,S.environment?1.05:.9);dl.position.set(-200,300,400);S.add(dl);
  const d2=new THREE.DirectionalLight(0xffffff,.35);d2.position.set(200,-100,-400);S.add(d2);
  grp=new THREE.Group();S.add(grp);
+ cv.addEventListener('webglcontextlost',e=>e.preventDefault());   // let the browser give it back
+ cv.addEventListener('webglcontextrestored',()=>{if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;pm.dispose()}if(view=='3d')build3d()});
  cv.addEventListener('pointerdown',e=>{if(stageDown(e)){cv.setPointerCapture(e.pointerId);return}dragging=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
- cv.addEventListener('pointermove',e=>{if(cy){carryMove(e);return}if(stageMoveP(e))return;if(pend&&pend.h&&pend.h.j>=0)return;if(!dragging){const h=ST.some((L,i)=>{const q=projL(e,i);return q&&L.q.mods.some(m=>{const [w,hh]=modDims(m);return Math.abs(q[0]-m.x)<w/2&&Math.abs(q[1]-m.y)<hh/2})});cv.style.cursor=h?'grab':'';return}if(ortho){ay+=(e.clientX-lx)*.01;el=Math.max(.12,Math.min(1.5,el+(e.clientY-ly)*.01))}else{ry+=(e.clientX-lx)*.01;rx+=(e.clientY-ly)*.01;rx=Math.max(-1.4,Math.min(1.4,rx))}lx=e.clientX;ly=e.clientY;render3d()});
+ cv.addEventListener('pointermove',e=>{if(cy){carryMove(e);return}if(stageMoveP(e))return;if(pend&&pend.h&&pend.h.j>=0)return;if(!dragging){const h=ST.some((L,i)=>{const q=projL(e,i);return q&&L.q.mods.some(m=>{const [w,hh]=modDims(m);return Math.abs(q[0]-m.x)<w/2&&Math.abs(q[1]-m.y)<hh/2})});cv.style.cursor=h?'grab':'';return}if(ortho){ay+=(e.clientX-lx)*.01;el=Math.max(.12,Math.min(1.5,el+(e.clientY-ly)*.01))}else{ry+=(e.clientX-lx)*.01;pe=Math.max(-1.45,Math.min(1.5705,pe+(e.clientY-ly)*.01))}lx=e.clientX;ly=e.clientY;render3d()});
  cv.addEventListener('pointerup',e=>{if(cy){carryUp(e);return}dragging=false;stageUpP(e)});
+ cv.addEventListener('pointercancel',e=>{if(cy){carryUp(e);return}dragging=false;pend=null});
+ cv.addEventListener('lostpointercapture',()=>{dragging=false});
 }
 function layer3d(q,g,f,mesh,li){const g0=g;
  if(SHOWFIT&&li==P.cur){const dg=new THREE.CircleGeometry(2.6,16),dm=new THREE.MeshBasicMaterial({color:0x3ecf6e});SHOWFIT.forEach(c=>{const o=new THREE.Mesh(dg,dm),cc=f(c);o.position.set(cc[0],cc[1],q.T/2+.25);mesh.add(o)})}
  const sh=new THREE.Shape(g.o.pts.map(q=>new THREE.Vector2(...f(q))));
  g.holes.forEach(h=>{const pa=new THREE.Path(),c=f(h);pa.absarc(c[0],c[1],q.d/2,0,Math.PI*2,true);sh.holes.push(pa)});
  g.slots.forEach(z=>sh.holes.push(new THREE.Path(z.map(q=>new THREE.Vector2(...f(q))))));
- if(g.sl)sh.holes.push(new THREE.Path(g.sl.map(q=>new THREE.Vector2(...f(q)))));
+ g.ex.filter(z=>z.every(q=>inside(q,g.o.pts))).forEach(z=>sh.holes.push(new THREE.Path(z.map(q=>new THREE.Vector2(...f(q))))));   // a hole outside the plate would break the triangulation (it is flagged in the warnings)
  g.win.forEach(z=>sh.holes.push(new THREE.Path(z.map(q=>new THREE.Vector2(...f(q))))));
  const geom=new THREE.ExtrudeGeometry(sh,{depth:q.T,bevelEnabled:false,curveSegments:14});geom.translate(0,0,-q.T/2);
  const pm=new THREE.Mesh(geom,mat('plate'));pm.userData={pick:{li,j:-1}};mesh.add(pm);
@@ -763,7 +848,8 @@ function layer3d(q,g,f,mesh,li){const g0=g;
 }
 // one module as a group, z = 0 on the top of its plate; every piece carries userData.ex for the explode
 const rrS=(w,h,r)=>{const S=new THREE.Shape(),x=-w/2,y=-h/2;r=Math.min(r,w/2,h/2);S.moveTo(x+r,y);S.lineTo(x+w-r,y);S.quadraticCurveTo(x+w,y,x+w,y+r);S.lineTo(x+w,y+h-r);S.quadraticCurveTo(x+w,y+h,x+w-r,y+h);S.lineTo(x+r,y+h);S.quadraticCurveTo(x,y+h,x,y+h-r);S.lineTo(x,y+r);S.quadraticCurveTo(x,y,x+r,y);return S};
-function modGroup(m,T){
+function modGroup(m,T){const g=modGroup0(m,T);if(m.rot&&canRot(m))g.rotation.z=-Math.PI/2;return g}
+function modGroup0(m,T){
  const d=MODS[m.t],g=new THREE.Group(),cols={body:m.body||BODY,acc:m.acc||ACC},M3=MODEL[m.t];
  const wh=mat('module',0,cols),ac=mat('acc',0,cols),gl=mat('glass'),ld=mat('led');
  const add=(o,x,y,z,ex=0)=>{o.position.set(x,y,z);o.userData={z0:z,ex};g.add(o);return o};
@@ -771,6 +857,21 @@ function modGroup(m,T){
   M3.parts.forEach(pt=>{const o=new THREE.Mesh(pt.g,mat(pt.m,0,cols));let k=o;if(pt.flip!=null){o.rotation.x=Math.PI;o.position.z=pt.flip;k=new THREE.Group();k.add(o)}add(k,0,0,pt.z||0,pt.ex||0)});
   return g}
  if(d.disp&&m.mount=='flush'){add(new THREE.Mesh(new THREE.BoxGeometry(d.disp.gw,d.disp.gh,T*.6),gl),0,0,-T*.3,12);add(new THREE.Mesh(new THREE.BoxGeometry(d.disp.gw+16,d.disp.gh+16,5),wh),0,0,-T-2.5,-10);return g}
+ if(d.board){const k=new THREE.Group(),M=(c,r=.6,mm=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:mm}),P2=2.54,zt=MB.so+1.6;
+  const box=(w,h,dd,mt,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),mt);o.position.set(x,-y,z);k.add(o);return o};   // plan coordinates: y flips
+  const pcb=rrS(62,75,4);BH.forEach(([x,y])=>{const h=new THREE.Path();h.absarc(x,-y,1.5,0,Math.PI*2,true);pcb.holes.push(h)});
+  const pg=new THREE.ExtrudeGeometry(pcb,{depth:1.6,bevelEnabled:false,curveSegments:12});pg.translate(0,0,MB.so);k.add(new THREE.Mesh(pg,M(0x050505,.9)));
+  const gold=M(0xc9962a,.4,.85),wh=M(0xf4f4f1,.6),hm=M(0x0b0b0b,.85),pin=M(0x000000,.9);
+  BH.forEach(([x,y])=>{const r=new THREE.Mesh(new THREE.RingGeometry(1.5,2.9,24),gold);r.position.set(x,-y,zt+.02);k.add(r);
+   const c=new THREE.Mesh(new THREE.CylinderGeometry(2.75,2.75,MB.so,6),M(0xc9c9c4,.35,.8));c.rotation.x=Math.PI/2;c.position.set(x,-y,MB.so/2);k.add(c);
+   const sh=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.7,1.6,20),M(0xb8b8b4,.35,.8));sh.rotation.x=Math.PI/2;sh.position.set(x,-y,zt+.8);k.add(sh)});
+  MBP.grove.forEach(([x,y,v])=>{box(v?5:9.9,v?9.9:5,6,wh,x,y,zt+3);box(v?3.4:8.3,v?8.3:3.4,.2,M(0xd8d8d3,.7),x,y,zt+6.05)});
+  MBP.hdr.forEach(([x,y,n,r,v])=>{const L=n*P2,W=r*P2;box(v?W:L,v?L:W,8.5,hm,x,y,zt+4.25);
+   for(let i=0;i<n;i++)for(let q=0;q<r;q++){const a=(i-(n-1)/2)*P2,c=(q-(r-1)/2)*P2;box(1,1,.2,pin,v?x+c:x+a,v?y+a:y+c,zt+8.55)}});
+  box(9,7.4,3.2,M(0xb9bcbc,.3,.8),MBP.usb[0],MBP.usb[1],zt+1.6);
+  const [nx,ny,nw,nh]=MBP.nano,zn=zt+8.5+2.5;box(nw,nh,1.6,M(0x0a5e63,.8),nx,ny,zn);box(8,9,3.8,M(0xc4c6c6,.3,.8),nx,ny-nh/2+3,zn+2.7);box(7,7,1,M(0x1a1a1a,.5),nx,ny,zn+1.3);
+  for(const sx of [-1,1])box(2.54,38.1,2.5,hm,nx+sx*7.62,ny,zt+8.5+1.25);
+  add(k,0,0,0,18);return g}
  const S=d.round?(()=>{const s=new THREE.Shape();s.absarc(0,0,d.w/2-1.5,0,Math.PI*2,false);return s})():rrS(d.w-3,d.h-3,6.5);
  add(new THREE.Mesh(new THREE.ExtrudeGeometry(S,{depth:d.z-3,bevelEnabled:true,bevelThickness:1.5,bevelSize:1.5,bevelSegments:4,curveSegments:24}),wh),0,0,1.5,12);const top=d.z;
  if(m.t=='ring24'||m.t=='ring12')add(new THREE.Mesh(new THREE.TorusGeometry(m.t=='ring24'?31:16.5,m.t=='ring24'?2.6:1.8,10,64),ld),0,0,top-.8,24);
@@ -788,11 +889,11 @@ function build3d(){
  if(mesh){grp.remove(mesh);mesh.traverse(o=>{o.geometry&&o.geometry.dispose()})}
  const bb=ST[0].g.bb,cx=(bb.x0+bb.x1)/2,cy=(bb.y0+bb.y1)/2,f=q=>[q[0]-cx,-(q[1]-cy)],top=ST[ST.length-1].z+P.T;
  mesh=new THREE.Group();
- ST.forEach((s,i)=>{const lg=new THREE.Group();lg.position.z=s.z+P.T/2-top/2;layer3d(s.q,s.g,f,lg,i);mesh.add(lg);
+ ST.forEach((s,i)=>{if(!shown(i))return;const lg=new THREE.Group();lg.position.z=s.z+P.T/2-top/2;layer3d(s.q,s.g,f,lg,i);mesh.add(lg);
   if(i>0){const gp=+s.q.gap;s.sp.forEach(h=>{const c=f(h),cy3=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,gp,24),mat('spacer'));cy3.rotation.x=Math.PI/2;cy3.position.set(c[0],c[1],ST[i-1].z+P.T+gp/2-top/2);mesh.add(cy3)})}});
  mesh.userData={cx,cy,top,sz:Math.max(bb.x1-bb.x0,bb.y1-bb.y0,top)};
- mesh.rotation.x=ortho||pose=='flat'?-Math.PI/2:pose=='tilt'?-Math.PI/6:0;
- CmP.position.set(0,0,Math.max(bb.x1-bb.x0,bb.y1-bb.y0,top)*2.3+40);
+ mesh.rotation.x=-Math.PI/2;   // plate lying flat, its normal up: the camera orbits around it
+ mesh.userData.D=Math.max(bb.x1-bb.x0,bb.y1-bb.y0,top)*2.3+40;
  grp.add(mesh);applyExplode();render3d();
 }
 function render3d(){
@@ -800,27 +901,51 @@ function render3d(){
  R.setSize(w,h,false);
  if(ortho){Cm=CmO;const sz=(mesh&&mesh.userData.sz)||200,k=Math.max(sz*.62,sz*.62*1.05/(w/h));CmO.left=-k*w/h;CmO.right=k*w/h;CmO.top=k;CmO.bottom=-k;
   CmO.position.set(0,Math.sin(el)*2000,Math.cos(el)*2000);CmO.up.set(0,1,0);CmO.lookAt(0,0,0);CmO.updateProjectionMatrix();grp.rotation.set(0,ay,0)}
- else{Cm=CmP;Cm.aspect=w/h;Cm.updateProjectionMatrix();grp.rotation.set(rx*.6,ry,0)}
+ else{Cm=CmP;Cm.aspect=w/h;Cm.updateProjectionMatrix();const D=(mesh&&mesh.userData.D)||500;CmP.position.set(0,Math.sin(pe)*D,Math.cos(pe)*D);CmP.up.set(0,1,0);CmP.lookAt(0,0,0);grp.rotation.set(0,ry,0)}
  R.render(S,Cm);
 }
 
 // output
-function exportSvg(){
- const bb=G.bb,sh=q=>[q[0]-bb.x0,q[1]-bb.y0,q[2]],f=v=>v.toFixed(2),W=bb.x1-bb.x0,H=bb.y1-bb.y0;
- const o=fillet(expand(P.poly.map(sh),P.p,P.r),P.r);
- return `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}">\n<g fill="none" stroke="#ff0000" stroke-width="0.1">\n<path d="${o.d}"/>\n${G.sl?`<path d="${zD(G.sl.map(sh))}"/>\n`:''}${G.slots.concat(G.win).map(z=>`<path d="${zD(z.map(sh))}"/>\n`).join('')}${G.holes.map(h=>{const q=sh(h);return `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${f(P.d/2)}"/>`}).join('\n')}\n</g>\n<g fill="#0000ff" font-family="Inter, sans-serif" font-weight="600" font-size="4" text-anchor="middle">${P.mods.filter(m=>m.lab).map(m=>{const [w,h]=modDims(m),q=sh([m.x,m.y+h/2+6.2]);return `<text x="${f(q[0])}" y="${f(q[1])}">${m.lab}</text>`}).join('')}</g>\n</svg>`;
+// cut file of one plate (red = cut); ox shifts it to the right (all the plates in one file)
+function cutInner(q,g,ox=0){
+ const bb=g.bb,sh=v=>[v[0]-bb.x0+ox,v[1]-bb.y0,v[2]],f=v=>v.toFixed(2);
+ const o=fillet(expand(q.poly.map(sh),q.p,q.r),q.r);
+ return `<g fill="none" stroke="#ff0000" stroke-width="0.1">\n<path d="${o.d}"/>\n${g.ex.concat(g.slots,g.win).map(z=>`<path d="${zD(z.map(sh))}"/>\n`).join('')}${g.holes.map(h=>{const c=sh(h);return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(q.d/2)}"/>`}).join('\n')}\n</g>\n`;
 }
+const svgDoc=(W,H,body)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(2)}mm" height="${H.toFixed(2)}mm" viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}">\n${body}</svg>`;
+function exportSvg(){const bb=G.bb;return svgDoc(bb.x1-bb.x0,bb.y1-bb.y0,cutInner(P,G))}
+// every plate of the stack in one file, side by side from the bottom one, 10 mm apart
+function exportAll(){
+ const st=stack(P);let x=0,H=0,body=`<!-- ${st.length>1?st.length+' piani, da sinistra: piano 1 (in basso), ':'1 piano, '}MDF ${P.T} mm. Rosso: taglio. -->\n`;
+ st.forEach((L,i)=>{const b=L.g.bb,w=b.x1-b.x0,h=b.y1-b.y0;body+=`<g id="piano-${i+1}">\n${cutInner(L.q,L.g,x)}</g>\n`;x+=w+10;H=Math.max(H,h)});
+ return svgDoc(x-10,H,body);
+}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'image/svg+xml'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function stats(){
  $('stats').innerHTML=[[G.holes.length,G.cs?'fori Ø'+fmt(P.d)+' (4 per la case)':'fori Ø'+fmt(P.d)],[ST.length>1?`${P.cur+1} di ${ST.length}`:'1','piano'],[fmt(G.area/100)+' cm²','superficie netta'],['≈ '+Math.round(G.area*P.T/1000*.75)+' g','peso in MDF']].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
  $('warn').textContent=[G.warn,...(ST.warn||[])].filter(Boolean).join(' ');
 }
 function update(){
- ensureLayers(P);ST=stack(P);G=ST[P.cur].g;layerBar();stats();$('code').textContent=exportSvg();
+ ensureLayers(P);if(selF!=null&&!(P.fori&&P.fori[selF])){selF=null;foroUI()}if(sel!=null&&!P.poly[sel])sel=null;if(selE&&!P.poly[selE.i])selE=null;ST=stack(P);G=ST[P.cur].g;layerBar();stats();sync2d();$('code').textContent=exportSvg();
  if(view=='2d')draw2d();else if(view=='axo')drawAxo();else build3d();
  setHint();
  try{localStorage.setItem('basette7',JSON.stringify(P))}catch(e){}
 }
 
+// the MAInD board (once a case on the back) on the nearest free spot: inside the plate, clear of the other components
+function placeBoard(q,m){
+ const bb=bbox(fillet(expand(q.poly,q.p,q.r),q.r).pts),x0=m.x||(bb.x0+bb.x1)/2,y0=m.y||(bb.y0+bb.y1)/2,SP=snapWith(q),c=[];
+ for(let dx=-80;dx<=80;dx+=10)for(let dy=-80;dy<=80;dy+=10)c.push([dx,dy,Math.hypot(dx,dy)]);c.sort((a,b)=>a[2]-b[2]);
+ for(const [dx,dy] of c.slice(0,150))for(const rot of [m.rot||0,m.rot?0:1]){const s=SP([x0+dx,y0+dy]);m.x=s[0];m.y=s[1];m.rot=rot;if(!/MAInD/.test(geo(q).warn))return true}
+ const s=SP([x0,y0]);m.x=s[0];m.y=s[1];return false;
+}
+// saved states from before (case on the back of a layer): the board becomes a component on the top of the layer below,
+// where it physically was (on the bottom layer: on that layer)
+function migBoard(q){
+ const Ls=q.layers&&q.layers.length?q.layers:null;if(Ls)Ls[q.cur]=pickL(q);
+ (Ls||[q]).forEach((l,i)=>{if(!l.board)return;const T=Ls?Ls[Math.max(0,i-1)]:q;T.mods=T.mods||[];const m={t:'maind',x:l.bx,y:l.by,rot:l.brot=='90'?1:0,mount:'flush'};T.mods.push(m);l.board=false;placeBoard(lp(q,T),m)});
+ if(Ls)Object.assign(q,JSON.parse(JSON.stringify(Ls[q.cur])));q.board=false;
+}
 function placeCase(q){
  const bb=bbox(fillet(expand(q.poly,q.p,q.r),q.r).pts),cx=(bb.x0+bb.x1)/2,cy=(bb.y0+bb.y1)/2,c=[];
  for(let dx=-(bb.x1-bb.x0)/2;dx<=(bb.x1-bb.x0)/2;dx+=q.p)for(let dy=-(bb.y1-bb.y0)/2;dy<=(bb.y1-bb.y0)/2;dy+=q.p)c.push([dx,dy,Math.hypot(dx,dy)]);
@@ -831,8 +956,10 @@ function placeCase(q){
 }
 function load(q){push();sel=null;P=ensureLayers(q);if(P.board)placeCase(P);syncPanel();update()}
 function layerBar(){
+ const n=allLayers(P).length;$('lrIn').hidden=$('lrUp').hidden=n<2;$('lrIn').max=n;$('lrIn').value=P.cur+1;
+ const H=(n-1)*40+16;$('lrIn').style.height=H+'px';$('lrNums').style.height=(H+10)+'px';$('lrNums').innerHTML=Array.from({length:n},(_,i)=>`<button type="button" data-l="${i}" aria-pressed="${i==P.cur}" title="Piano ${i+1}${i==0?' (in basso)':''}">${i+1}</button>`).join('');
  $('laySeg').innerHTML=allLayers(P).map((l,i)=>`<button data-l="${i}" aria-pressed="${i==P.cur}">${i+1}</button>`).join('')+`<button data-l="+" aria-pressed="false" title="Aggiungi un piano sopra quello attivo">+</button>`;
- $('gapLab').hidden=P.cur==0;$('gapSel').value=String(P.gap);$('delLay').hidden=P.layers.length<2;
+ $('gapLab').hidden=P.cur==0;gapOpt($('gapSel'),P.gap);$('delLay').hidden=P.layers.length<2;
 }
 
 // axonometric view
@@ -843,12 +970,12 @@ function axoSvg(q){
  st.forEach(L=>{const b=L.g.bb;[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]].forEach(c=>{grow(c[0],c[1],L.z);grow(c[0],c[1],L.z+T+30)})});
  const b0=st[0].g.bb,c0=pr((b0.x0+b0.x1)/2,(b0.y0+b0.y1)/2,0);
  body+=`<ellipse cx="${c0[0]}" cy="${c0[1]+6}" rx="${(b0.x1-b0.x0)*.62}" ry="${(b0.y1-b0.y0)*.3}" fill="#000" opacity=".16" filter="url(#ab)"/>`;
- st.forEach((L,i)=>{
-  const g=L.g,lq=L.q,z=L.z,plate=`${g.o.d} ${zD(g.sl)} ${g.slots.map(zD).join('')} ${g.win.map(zD).join('')} ${holesD(g.holes,lq.d)}`;
+ st.forEach((L,i)=>{if(q===P&&!shown(i))return;
+  const g=L.g,lq=L.q,z=L.z,plate=`${g.o.d} ${g.ex.map(zD).join('')} ${g.slots.map(zD).join('')} ${g.win.map(zD).join('')} ${holesD(g.holes,lq.d)}`;
   if(i>0){const zb=st[i-1].z+T;L.sp.forEach(h=>{const a=pr(h[0],h[1],zb),c=pr(h[0],h[1],L.z);body+=`<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="#c4c4bf" stroke-width="7.4"/><line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="#f4f4f1" stroke-width="6.2"/><ellipse cx="${a[0]}" cy="${a[1]}" rx="3.6" ry="1.6" fill="#e6e6e1"/>`})}
   if(g.cs&&i>0){const cs=g.cs,w=cs.rot=='90'?CH:CW,h=cs.rot=='90'?CW:CH;for(let zz=z-CD;zz<=z;zz+=2)body+=`<g transform="${AXM(zz)}">${rr(cs.c[0],cs.c[1],w,h,CR,`fill="${zz>z-2?'#f4f4f1':'#e2e2dd'}" stroke="#c9c9c4" stroke-width=".4"`)}</g>`}
   for(let zz=z;zz<z+T;zz+=1)body+=`<g transform="${AXM(zz)}"><path d="${plate}" fill-rule="evenodd" fill="#2c2c2a" stroke="#2c2c2a" stroke-width=".6"/></g>`;
-  body+=`<g transform="${AXM(z+T)}"><path d="${plate}" fill-rule="evenodd" fill="#141414" stroke="#4a4a46" stroke-width=".4"/>${q===P&&i==P.cur&&selO&&selO.t=='plate'?`<path d="M${ST[i].g.o.pts.map(v=>v[0].toFixed(2)+' '+v[1].toFixed(2)).join('L')}Z" fill="none" stroke="#e5251b" stroke-width="1.6"/>`:''}${lq.mods.filter(m=>MODS[m.t].disp&&m.mount=='flush').map(m=>modSvg(m,lq,false)).join('')}${lq.mods.filter(m=>!(MODS[m.t].disp&&m.mount=='flush')&&m.lab).map(engrave).join('')}</g>`;
+  body+=`<g transform="${AXM(z+T)}"><path d="${plate}" fill-rule="evenodd" fill="#141414" stroke="#4a4a46" stroke-width=".4"/>${q===P&&i==P.cur&&selO&&selO.t=='plate'?`<path d="M${ST[i].g.o.pts.map(v=>v[0].toFixed(2)+' '+v[1].toFixed(2)).join('L')}Z" fill="none" stroke="#e5251b" stroke-width="1.6"/>`:''}${lq.mods.filter(m=>MODS[m.t].disp&&m.mount=='flush').map(m=>modSvg(m,lq,false)).join('')}</g>`;
   lq.mods.filter(m=>!(MODS[m.t].disp&&m.mount=='flush')).sort((a,b)=>(.25*a.x+.433*a.y)-(.25*b.x+.433*b.y)).forEach(m=>{
    const d=MODS[m.t],[w,h]=modDims(m),bc=(typeof PTCOL!='undefined'&&PTCOL[m.body||BODY])||'#f4f4f1',sa=`fill="${shade(bc,-.22)}" stroke="${shade(bc,-.32)}" stroke-width=".4"`,sil=d.round?`<circle cx="${m.x}" cy="${m.y}" r="${w/2}" ${sa}/>`:rr(m.x,m.y,w,h,8,sa);
    const isSel=q===P&&i==P.cur&&selO&&selO.t=='mod'&&lq.mods.indexOf(m)==selO.i,mp=d.c&&d.c.parti&&d.c.parti.filter(x=>x.k=='module');
@@ -889,9 +1016,9 @@ function famQ(d){
  const env=200,q=Object.assign({},DEF,{env,layers:[],cur:0}),SP=snapWith(q),Ls=[];
  d.layers.forEach(l=>{
   const dx=l.dx||0,dy=l.dy||0,ox=(env-l.W)/2+dx,oy=(env-l.H)/2+dy;
-  const L={poly:clean(shape(env,l).map(v=>SP([v[0]+dx,v[1]+dy,v[2]]))),mods:l.mods.map(([t,x,y,mount,txt,lab])=>{const sp=modSnap(q)([x+ox,y+oy]);return{t,x:sp[0],y:sp[1],mount:mount||'flush',txt:txt||undefined,lab:lab||undefined}}),slot:false,sx:100,sy:100,sl:40,sw:14,so:'0',board:!!l.board,bx:100,by:100,brot:'0',gap:l.gap||25};
-  if(L.board){const t=lp(q,L);placeCase(t);L.bx=t.bx;L.by=t.by;L.brot=t.brot}
+  const L={poly:clean(shape(env,l).map(v=>SP([v[0]+dx,v[1]+dy,v[2]]))),mods:l.mods.map(([t,x,y,mount,txt,lab])=>{const sp=modSnap(q)([x+ox,y+oy]);return{t,x:sp[0],y:sp[1],mount:mount||'flush',txt:txt||undefined}}),fori:[],board:false,bx:100,by:100,brot:'0',gap:l.gap||25};
   Ls.push(L);
+  if(l.board){const T=Ls[Math.max(0,Ls.length-2)],m={t:'maind',x:0,y:0,mount:'flush'};T.mods.push(m);placeBoard(lp(q,T),m)}
  });
  q.layers=Ls;Object.assign(q,JSON.parse(JSON.stringify(Ls[0])));q.cur=0;q.pose=d.pose;return q;
 }
@@ -901,7 +1028,7 @@ function family(){
 }
 
 // palette: drag modules onto the plate (full screen editor)
-const READY=['knob','btn'];   // modules designed for the kit (scad/), with their STL parts
+const READY=['knob','btn','btnS','maind'];   // modules designed for the kit (scad/), with their STL parts
 const overPal=e=>{const r=$('pal').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
 // thumbnails in 3/4 view, same projection as the axonometric view
 const THZ={knob:14,btn:13,servo:16};
@@ -935,19 +1062,36 @@ function studio(r){const sc=new THREE.Scene();if(THREE.RoomEnvironment){const pm
 // ================= editor on the right: plate or component
 function openEd(){document.body.classList.add('ed-open');renderEd();requestAnimationFrame(()=>{if(view=='3d')render3d();else if(view=='2d')draw2d()})}
 function closeEd(){document.body.classList.remove('ed-open');mvStop();requestAnimationFrame(()=>{if(view=='3d')render3d();else if(view=='2d')draw2d()})}
+// a gap select shows the current value even when it is not one of its steps (older drawings, examples)
+function gapOpt(el,v){v=String(v);if(![...el.options].some(o=>o.value==v)){const o=new Option(v+' mm',v);o.dataset.x=1;el.add(o);[...el.options].sort((a,b)=>+a.value-+b.value).forEach(o=>el.add(o))}el.value=v}
+// 2D: the sidebar is always open and shows what is selected: a corner, an added hole, a component or the plate
+let ED2K='';
+function pane2d(){return view=='2d'&&selO&&selO.t=='plate'?(selF!=null&&P.fori&&P.fori[selF]?'for':sel!=null&&P.poly[sel]?'vert':selE&&P.poly[selE.i]?'edge':'plate'):''}
+function sync2d(){
+ if(view=='2d'){if(!selO)selO={t:'plate'};document.body.classList.add('ed-open')}
+ else if(ED2K.startsWith('2d')&&selO&&selO.t=='plate'){selO=null;ED2K='';closeEd();return}
+ const k=[view=='2d'?'2d':'x',selO?selO.t+selO.i:'',pane2d(),sel,selF,selE&&selE.i,P.poly.length,P.cur,P.layers.length].join('|');
+ if(k!==ED2K){ED2K=k;renderEd()}stdSync();
+}
 function renderEd(){
  if(!document.body.classList.contains('ed-open')||!selO)return;
+ {const pn=pane2d();$('edEdge').hidden=pn!='edge';$('edVert').hidden=pn!='vert';$('edFor').hidden=pn!='for';$('edP2d').hidden=view!='2d';$('ed2d').hidden=view=='2d';$('edX').hidden=pn=='plate';
+  if(pn=='edge'){const a=P.poly[selE.i],b=P.poly[(selE.i+1)%P.poly.length];$('edgeInfo').textContent=`Lungo ${fmt(len(sub(b,a)))} mm. Trascinalo per spostarlo parallelo a sé stesso.`}
+  if(pn=='vert'||pn=='for'||pn=='edge'){mvStop();$('edPlate').hidden=true;$('edMod').hidden=true;const f=P.fori&&P.fori[selF];$('edT').textContent=pn=='edge'?`Lato ${selE.i+1} di ${P.poly.length}`:pn=='vert'?`Angolo ${sel+1} di ${P.poly.length}`:f.t=='tondo'?'Foro tondo':'Asola';$('vDel').disabled=P.poly.length<=3;return}}
  if(selO.t=='mod'&&!P.mods[selO.i]){selO=null;closeEd();return}
  const pl=selO.t=='plate';$('edPlate').hidden=!pl;$('edMod').hidden=pl;
- if(pl){mvStop();$('edT').textContent=`Piano ${P.cur+1}`+(P.layers.length>1?` di ${P.layers.length}`:'');$('edGapRow').hidden=P.cur==0;$('edGap').value=String(P.gap);$('edDel').hidden=P.layers.length<2;return}
+ if(pl){mvStop();$('edT').textContent=`Piano ${P.cur+1}`+(P.layers.length>1?` di ${P.layers.length}`:'');$('edGapRow').hidden=P.cur==0;gapOpt($('edGap'),P.gap);$('edDel').hidden=true;return}
  const m=P.mods[selO.i],d=MODS[m.t],c=d.c;$('edT').textContent=d.n;
+ if(d.board){$('edMod').innerHTML=`<div class="mv"><canvas id="mvc" aria-label="${d.n} in 3D, trascina per ruotare"></canvas><button class="btn ghost" type="button" id="mvExp" aria-pressed="${MVE?'true':'false'}">${MVE?'Chiudi':'Esplodi'}</button></div>
+  <p class="minfo">Sul piano ${P.cur+1}. Scheda 62 × 75 mm, avvitata sopra il piano con 4 distanziali M3 da ${MB.so} mm: la basetta ha 4 fori Ø${fmt(MB.hd)}. Mettila su un piano interno, con almeno ${d.z} mm fino al piano sopra.</p>
+  <div class="erow"><button class="btn ghost" type="button" id="edRot">Ruota di 90°</button></div>
+  <div class="erow" style="margin-top:12px"><button class="btn ghost" type="button" id="edDup">Duplica</button><button class="btn ghost" type="button" id="edRm">Elimina</button></div>`;mvShow(m);return}
  const sw=(k,cur)=>`<div class="sws" role="group" aria-label="${k=='body'?'Colore del corpo':'Colore dell’accento'}">${Object.entries(PTCOL).map(([n,h])=>`<button type="button" data-k="${k}" data-c="${n}" title="${n}" aria-pressed="${n==cur}" style="background:${h}"></button>`).join('')}</div>`;
  $('edMod').innerHTML=`<div class="mv"><canvas id="mvc" aria-label="${d.n} in 3D, trascina per ruotare"></canvas><button class="btn ghost" type="button" id="mvExp" aria-pressed="${MVE?'true':'false'}">${MVE?'Chiudi':'Esplodi'}</button></div>
   <p class="minfo">Sul piano ${P.cur+1}${c&&c.stato?' · stato: '+c.stato:''}${READY.includes(m.t)?'':' · modulo generico'}</p>
   <h3 class="eh">Corpo · ${m.body||BODY}</h3>${sw('body',m.body||BODY)}
   <h3 class="eh">Accento · ${m.acc||ACC}</h3>${sw('acc',m.acc||ACC)}
   <div class="erow"><button class="btn ghost" type="button" id="edAll">Usa questi colori per tutti</button></div>
-  <h3 class="eh">Etichetta incisa</h3><input type="text" id="edLab" maxlength="18" value="${(m.lab||'').replace(/"/g,'&quot;')}" placeholder="per esempio: AVANTI">
   ${d.disp?`<h3 class="eh">Montaggio</h3><div class="erow"><select id="edMount"><option value="flush"${m.mount=='flush'?' selected':''}>A filo nella basetta</option><option value="addon"${m.mount!='flush'?' selected':''}>Su modulo</option></select></div>`:''}
   ${c&&c.misure?`<h3 class="eh">Misure</h3>${c.misure.slice(0,4).map(r=>`<p class="minfo"><b>${r[0]}</b>: ${r[1]}</p>`).join('')}`:''}
   <div class="erow" style="margin-top:12px"><button class="btn ghost" type="button" id="edDup">Duplica</button><button class="btn ghost" type="button" id="edRm">Elimina</button></div>`;
@@ -958,8 +1102,10 @@ function edMod(fn){if(!selO||selO.t!='mod')return;push();fn(P.mods[selO.i]);upda
 let MV=null,MVE=true;
 function mvShow(m){
  if(!window.THREE)return;const cv=$('mvc');if(!cv)return;
- if(!MV||MV.cv!==cv){if(MV&&MV.r)MV.r.dispose();const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;
-  MV={cv,r,s:studio(r),cam:new THREE.PerspectiveCamera(28,1,1,3000),piv:new THREE.Group(),e:MV?MV.e:0,a:MV?MV.a:-.5,raf:0};MV.s.add(MV.piv);MV.cam.up.set(0,0,1);
+ // one renderer, its canvas moved into each new editor: a new WebGL context per editor made Chrome drop the main 3D view after ~15
+ if(MV&&MV.cv!==cv){MV.cv.setAttribute('aria-label',cv.getAttribute('aria-label')||'');cv.replaceWith(MV.cv)}
+ if(!MV){const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;
+  MV={cv,r,s:studio(r),cam:new THREE.PerspectiveCamera(28,1,1,3000),piv:new THREE.Group(),e:0,a:-.5,raf:0};MV.s.add(MV.piv);MV.cam.up.set(0,0,1);
   let dn=null;cv.addEventListener('pointerdown',e=>{dn=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(dn==null)return;MV.a+=(e.clientX-dn)*.012;dn=e.clientX;mvLoop()});cv.addEventListener('pointerup',()=>dn=null)}
  MV.piv.clear();MV.g=modGroup(m,P.T);MV.piv.add(MV.g);
  MV.g.traverse(o=>{if(o.userData&&o.userData.ex!=null)o.position.z=o.userData.z0+o.userData.ex});MV.g.updateMatrixWorld(true);
@@ -990,7 +1136,7 @@ function pick(e){
  const el=view=='3d'?$('cv'):$('svg'),r=el.getBoundingClientRect();
  if(!(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom))return null;
  if(view=='2d'){const m=toMM(e);return{li:P.cur,x:m[0],y:m[1]}}
- for(let i=ST.length-1;i>=0;i--){const q=projL(e,i);if(q&&inside(q,ST[i].g.o.pts))return{li:i,x:q[0],y:q[1]}}
+ for(let i=ST.length-1;i>=0;i--){if(!shown(i))continue;const q=projL(e,i);if(q&&inside(q,ST[i].g.o.pts))return{li:i,x:q[0],y:q[1]}}
  return null;
 }
 function toLayer(i){if(i==P.cur)return;P.layers[P.cur]=pickL(P);Object.assign(P,JSON.parse(JSON.stringify(P.layers[i])));P.cur=i;sel=null;hover=null;syncPanel();layerBar()}
@@ -1032,7 +1178,7 @@ function pickHit(e){
   for(const h of rc.intersectObjects(mesh.children,true)){let o=h.object;while(o&&!(o.userData&&o.userData.pick))o=o.parent;if(o)return Object.assign({},o.userData.pick)}
   return null}
  if(view=='axo'){
-  for(let i=ST.length-1;i>=0;i--){const L=ST[i],top=L.z+P.T,ms=L.q.mods;
+  for(let i=ST.length-1;i>=0;i--){if(!shown(i))continue;const L=ST[i],top=L.z+P.T,ms=L.q.mods;
    for(let j=ms.length-1;j>=0;j--){const m=ms[j],d=MODS[m.t],[w,h]=modDims(m),vz=d.vz||d.z;
     for(const f of [1,.5,0]){const q=projZ(e,top+vz*f);if(q&&(d.round?len(sub(q,[m.x,m.y]))<w/2:Math.abs(q[0]-m.x)<w/2&&Math.abs(q[1]-m.y)<h/2))return{li:i,j}}}
    const q=projZ(e,top);if(q&&inside(q,L.g.o.pts))return{li:i,j:-1}}
@@ -1058,11 +1204,19 @@ function palDown(e){
 
 // wiring
 buildPanel();
+// the kit plate is fixed: 4 mm MDF, holes Ø5 on a hex grid with pitch 10 (the module rivets, ±25 and ±8.66,
+// only land in holes there). Older saved states may differ: bring them back, re-snap outlines and slots,
+// and move each module to the nearest position where all its rivets find a hole.
+function fixGrid(q){migSlot(q);if(q.layers&&q.layers.length){q.layers.forEach((l,i)=>{if(i!=q.cur)migSlot(l)});q.layers[q.cur]=pickL(q)}   // the current layer lives in q: migrate it from there only
+ q.T=DEF.T;q.d=DEF.d;if(q.p==DEF.p&&q.grid==DEF.grid)return;q.p=DEF.p;q.grid=DEF.grid;const SP=snapWith(q),MS=modSnap(q);
+ [q].concat(q.layers||[]).forEach(l=>{if(l.poly)l.poly=clean(l.poly.map(SP));(l.fori||[]).forEach(f=>{const a=SP([f.x,f.y]);f.x=a[0];f.y=a[1]});
+  const ms=l.mods||[];ms.forEach((m,i)=>{const b=MS([m.x,m.y]);m.x=b[0];m.y=b[1]});
+  ms.forEach((m,i)=>{try{const lq=Object.assign({},q,l,{mods:ms}),b=fitSnap(lq,m.t,i,[m.x,m.y]);m.x=b[0];m.y=b[1]}catch(e){}})})}
 try{const s=JSON.parse(localStorage.getItem('basette7')||'null');if(s&&s.poly&&s.poly.length>2)P=Object.assign({},DEF,s)}catch(e){}
 if(!P){P=fromPreset('Quadrata',DEF.env)}
-ensureLayers(P);
+fixGrid(P);migBoard(P);ensureLayers(P);
 $('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button class="chip" type="button" data-p="${n}">${n}</button>`).join('');
-$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const q=fromPreset(b.dataset.p,P.env);push();P.poly=q.poly;P.slot=q.slot;['sx','sy','sl','sw','so'].forEach(k=>P[k]=q[k]);P.mods=P.mods.filter(m=>inside([m.x,m.y],fillet(expand(P.poly,P.p,P.r),P.r).pts));if(P.board)placeCase(P);syncPanel();update()});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const q=fromPreset(b.dataset.p,P.env);push();P.poly=q.poly;P.fori=q.fori;selF=null;foroUI();P.mods=P.mods.filter(m=>inside([m.x,m.y],fillet(expand(P.poly,P.p,P.r),P.r).pts));if(P.board)placeCase(P);syncPanel();update()});
 $('panel').addEventListener('input',e=>{
  const k=e.target.id.slice(2);if(!(k in P))return;
  const v=e.target.type=='checkbox'?e.target.checked:e.target.type=='range'?+e.target.value:e.target.value;
@@ -1081,10 +1235,61 @@ $('sFr').onclick=()=>{side='front';setPressed(['sFr','sBk'],'sFr');$('tools').cl
 $('sBk').onclick=()=>{side='back';setPressed(['sFr','sBk'],'sBk');$('tools').classList.add('off');hover=null;update()};
 $('mMat').onclick=()=>{mode='mat';setPressed(['mMat','mCut'],'mMat');update()};
 $('mCut').onclick=()=>{mode='cut';setPressed(['mMat','mCut'],'mCut');update()};
+// right click: the commands of what is under the pointer (component, corner, side, added hole, plate), in 2D and 3D
+const CORNERS=[[0,'Vivo'],['S','Smusso piccolo'],['M','Smusso medio'],['L','Smusso grande'],['R','Tondo']];
+function modItems(j){const m=P.mods[j],d=MODS[m.t];return{title:d.n,items:[
+  ...(d.round?[]:[[canRot(m)?'Ruota di 90°':'Non si ruota: i rivetti seguono la griglia',()=>{P.mods[j].rot=P.mods[j].rot?0:1},!canRot(m)]]),
+  ['Duplica',()=>{const n=JSON.parse(JSON.stringify(P.mods[j])),sp=fitSnap(P,n.t,null,[n.x+(modDims(n)[0]+10),n.y]);n.x=sp[0];n.y=sp[1];P.mods.push(n)}],
+  ['Elimina',()=>{P.mods.splice(j,1);if(selO&&selO.t=='mod'){selO=null;closeEd()}}]]}}
+function plateItems(at){const L=P.layers.length,addF=t=>()=>{if(!P.fori)P.fori=[];const c=snapWith(P)(at);P.fori.push(Object.assign({t,x:c[0],y:c[1]},FORO[t]));selF=P.fori.length-1;sel=null;foroUI()};
+ return{title:`Piano ${P.cur+1}`,items:[...(at?[["Aggiungi un'asola qui",addF('asola')],['Aggiungi un foro tondo qui',addF('tondo')],null]:[]),
+  ['Togli questo piano',()=>$('delLay').click(),L<2,1]]}}
+function ctxAt(e){
+ if(view=='2d'){if(side=='back')return null;const m=toMM(e),h=hit(m,e);
+  if(h&&h.t=='mod')return modItems(h.i);
+  if(h&&h.t=='v'){sel=h.i;selF=null;if(selO&&selO.t=='mod')selO={t:'plate'};const cur=P.poly[h.i][2]||0;redraw();sync2d();
+   return{title:'Angolo',items:[...CORNERS.map(([k,n])=>[(cur===k?'✓ ':'')+n,()=>setCorner(h.i,k)]),null,['Togli questo angolo',()=>{P.poly.splice(h.i,1);P.poly=clean(P.poly);sel=null},P.poly.length<=3]]}}
+  if(h&&h.t=='e'){sel=null;selF=null;selE={i:h.i,at:h.at};if(selO&&selO.t=='mod')selO={t:'plate'};redraw();sync2d();const a=P.poly[h.i],c=P.poly[(h.i+1)%P.poly.length];
+   return{title:'Lato',items:[['Dividi qui',()=>{splitAt(h.i,h.at);selE={i:h.i+1,at:h.at}}],['Dividi a metà',()=>{splitAt(h.i,[(a[0]+c[0])/2,(a[1]+c[1])/2]);selE={i:h.i+1,at:h.at}}]]}}
+  if(h&&h.t=='foro'){selF=h.i;sel=null;foroUI();const f=P.fori[h.i];
+   return{title:f.t=='tondo'?'Foro tondo':'Asola',items:[...(f.t=='asola'?[['Ruota di 90°',()=>{f.a=((+f.a||0)+90)%180}]]:[]),['Togli foro',()=>{P.fori.splice(h.i,1);selF=null;foroUI()}]]}}
+  if(inside(m,G.o.pts))return plateItems(m);return null}
+ const h=pickHit(e);if(!h)return null;if(h.li!=P.cur){P.layers[P.cur]=pickL(P);toLayer(h.li);update()}
+ return h.j>=0?(P.mods[h.j]?modItems(h.j):null):plateItems(null)}
+function ctxClose(){const c=$('ctx');if(c)c.remove()}
+function ctxOpen(e){
+ ctxClose();const M=ctxAt(e);if(!M)return;e.preventDefault();
+ const c=document.createElement('div');c.id='ctx';c.setAttribute('role','menu');
+ c.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;z-index:60;min-width:200px;max-width:270px;padding:5px;background:#262624;color:#f2f2ef;border:1px solid #3d3d3a;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:14px`;
+ c.innerHTML=`<div style="padding:6px 12px 4px;font-size:12px;opacity:.6">${M.title}</div>`+M.items.map((x,i)=>x?`<button type="button" role="menuitem" data-i="${i}"${x[2]?' disabled':''} style="display:block;width:100%;text-align:left;padding:7px 12px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;cursor:${x[2]?'default':'pointer'};opacity:${x[2]?.5:1}">${x[0]}</button>`:'<div style="height:1px;background:#3d3d3a;margin:4px 6px"></div>').join('');
+ c.addEventListener('mouseover',ev=>{const b=ev.target.closest('button');c.querySelectorAll('button').forEach(x=>x.style.background=x==b&&!x.disabled?'#3a3a37':'none')});
+ c.addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(!b||b.disabled)return;const x=M.items[+b.dataset.i];ctxClose();if(!x[3])push();x[1]();update();renderEd()});
+ document.body.appendChild(c);const r=c.getBoundingClientRect();
+ if(r.right>innerWidth-8)c.style.left=(innerWidth-8-r.width)+'px';if(r.bottom>innerHeight-8)c.style.top=(innerHeight-8-r.height)+'px';
+}
+$('svg').addEventListener('contextmenu',ctxOpen);$('cv').addEventListener('contextmenu',ctxOpen);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))ctxClose()},true);
+document.addEventListener('keydown',e=>{if(e.key=='Escape')ctxClose()});
+addEventListener('wheel',ctxClose,{passive:true});addEventListener('resize',ctxClose);
+// extra holes: add, edit the selected one, delete
+let selF=null,selE=null;   // selE: selected side of the profile {i, at}
+function foroUI(){const b=$('foroBar'),f=selF!=null&&P.fori?P.fori[selF]:null;if(!f||view!='2d'){b.innerHTML='';sync2d();return}
+ const rg=(k,lab,mn,mx)=>`<label>${lab} <input type="range" data-k="${k}" min="${mn}" max="${mx}" step="1" value="${f[k]}"> <output>${fmt(f[k])} mm</output></label>`;
+ b.innerHTML=(f.t=='tondo'?rg('d','Ø',6,60):rg('l','Lunghezza',12,120)+rg('w','Larghezza',6,40)+`<label>Orientamento <select data-k="a" style="grid-column:span 2">${[[0,'Orizzontale'],[90,'Verticale'],[45,'A 45°'],[135,'A −45°']].map(([v,t])=>`<option value="${v}"${+f.a==v?' selected':''}>${t}</option>`).join('')}</select></label>`)+'';sync2d()}
+$('foriSeg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;push();sel=null;if(!P.fori)P.fori=[];const bb=G.bb,c=snapWith(P)([(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2]);P.fori.push(Object.assign({t:b.dataset.f,x:c[0],y:c[1]},FORO[b.dataset.f]));selF=P.fori.length-1;foroUI();update()});
+$('foroBar').addEventListener('input',e=>{const k=e.target.dataset.k,f=P.fori[selF];if(!k||!f)return;f[k]=+e.target.value;const o=e.target.nextElementSibling;if(o&&o.tagName=='OUTPUT')o.textContent=fmt(f[k])+' mm';update()});
+$('foroBar').addEventListener('change',e=>{if(e.target.dataset.k)push()},true);
+$('foroBar').addEventListener('pointerdown',e=>{if(e.target.dataset.k)push()},true);
+$('foroBar').addEventListener('click',e=>{if(e.target.id!='foroDel')return;push();P.fori.splice(selF,1);selF=null;foroUI();update()});
 $('toolSeg').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tool=b.dataset.t;$('toolSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));hover=null;update()});
+const delVert=()=>{if(sel==null||!P.poly[sel]||P.poly.length<=3)return false;push();P.poly.splice(sel,1);P.poly=clean(P.poly);sel=null;update();return true};
+$('vDel').onclick=delVert;
+const splitSel=(i,at)=>{const n0=P.poly.length;push();splitAt(i,at);selE=P.poly.length>n0?{i:i+1,at}:null;sel=null;update()};
+$('edgeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b||!selE)return;const a=P.poly[selE.i],c=P.poly[(selE.i+1)%P.poly.length];splitSel(selE.i,b.dataset.e=='mid'?[(a[0]+c[0])/2,(a[1]+c[1])/2]:selE.at)});
 $('stdSeg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const c=b.dataset.s=='0'?0:b.dataset.s;std=c;if(sel!=null&&P.poly[sel]){push();setCorner(sel,c);update()}stdSync()});
 $('expBtn').onclick=()=>{EXPT=EXPT?0:1;$('expBtn').setAttribute('aria-pressed',String(!!EXPT));animExplode()};
-$('poseSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pose]');if(!b)return;pose=b.dataset.pose;$('poseSeg').querySelectorAll('[data-pose]').forEach(x=>x.setAttribute('aria-pressed',x==b));update()});
+const POSE={flat:.3,tilt:.95,up:1.5705};   // camera elevation of each pose; up (Verticale) = face on
+$('poseSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pose]');if(!b)return;pose=b.dataset.pose;if(!ortho){pe=POSE[pose]??.95;if(pose=='up')ry=0}$('poseSeg').querySelectorAll('[data-pose]').forEach(x=>x.setAttribute('aria-pressed',x==b));update()});
 $('undo').onclick=()=>{if(!UNDO.length)return;sel=null;REDO.push(snap());P=JSON.parse(UNDO.pop());undoBtns();syncPanel();update()};
 $('redo').onclick=()=>{if(!REDO.length)return;sel=null;UNDO.push(snap());P=JSON.parse(REDO.pop());undoBtns();syncPanel();update()};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'){if(e.target.closest&&e.target.closest('input,select'))return;e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click()}});
@@ -1092,12 +1297,14 @@ $('pal').addEventListener('click',e=>{const c=e.target.closest('.pcard');if(!c||
 $('pal').addEventListener('pointerdown',palDown);$('pal').addEventListener('pointermove',e=>{if(cy)carryMove(e)});$('pal').addEventListener('pointerup',e=>{if(cy)carryUp(e)});$('pal').addEventListener('pointercancel',e=>{if(cy)carryUp(e)});
 const sv=$('svg');sv.addEventListener('pointerdown',onDown);sv.addEventListener('pointermove',onMove);sv.addEventListener('pointerup',onUp);sv.addEventListener('pointercancel',onUp);
 sv.addEventListener('pointerleave',()=>{if(!drag&&hover){hover=null;redraw()}});
-$('fam').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const q=JSON.parse(JSON.stringify(FAMQ[+b.dataset.f]));pose=q.pose||'tilt';$('poseSeg').querySelectorAll('[data-pose]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pose==pose));push();sel=null;P=q;syncPanel();$('vax').click();$('fig').scrollIntoView({behavior:'smooth',block:'center'})});
+$('fam').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const q=JSON.parse(JSON.stringify(FAMQ[+b.dataset.f]));pose=q.pose||'tilt';pe=POSE[pose]??.95;if(pose=='up')ry=0;$('poseSeg').querySelectorAll('[data-pose]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pose==pose));push();sel=null;P=q;syncPanel();$('vax').click();$('fig').scrollIntoView({behavior:'smooth',block:'center'})});
 $('addT').addEventListener('change',()=>{$('addMrow').hidden=!MODS[$('addT').value].disp});$('addMrow').hidden=!MODS[$('addT').value].disp;
 $('addMod').onclick=()=>{const t=$('addT').value,bb=G.bb,sp=fitSnap(P,t,null,[(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2]);push();P.mods.push({t,x:sp[0],y:sp[1],mount:$('addM').value});update()};
 $('laySeg').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;
- if(b.dataset.l=='+'){push();P.layers[P.cur]=pickL(P);const nl=JSON.parse(JSON.stringify(P.layers[P.cur]));nl.mods=[];nl.board=false;nl.slot=false;nl.gap=25;P.layers.splice(P.cur+1,0,nl);Object.assign(P,JSON.parse(JSON.stringify(nl)));P.cur++;sel=null;syncPanel();update();return}
+ if(b.dataset.l=='+'){push();P.layers[P.cur]=pickL(P);const nl=JSON.parse(JSON.stringify(P.layers[P.cur]));nl.mods=[];nl.board=false;nl.fori=[];nl.gap=25;P.layers.splice(P.cur+1,0,nl);Object.assign(P,JSON.parse(JSON.stringify(nl)));P.cur++;sel=null;syncPanel();update();return}
  const i=+b.dataset.l;if(i!=P.cur)switchLayer(i)});
+$('lrNums').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&+b.dataset.l!=P.cur)switchLayer(+b.dataset.l)});
+$('lrIn').addEventListener('input',()=>{const i=+$('lrIn').value-1;if(i!=P.cur)switchLayer(i)});
 $('gapSel').addEventListener('change',()=>{push();P.gap=+$('gapSel').value;update()});
 $('delLay').onclick=()=>{if(P.layers.length<2)return;push();P.layers.splice(P.cur,1);const i=Math.max(0,P.cur-1);Object.assign(P,JSON.parse(JSON.stringify(P.layers[i])));P.cur=i;sel=null;syncPanel();update()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(exportSvg());$('copy').textContent='Copiato'}catch(e){$('copy').textContent='Copia non riuscita: usa il codice sotto'}setTimeout(()=>$('copy').textContent='Copia SVG',2200)};
@@ -1105,10 +1312,13 @@ const ro=new ResizeObserver(()=>{if(view=='2d'&&G)draw2d();else if(view=='3d')re
 UNDO.length=0;undoBtns();syncPanel();stdSync();update();family();
 $('edPanel').appendChild($('panel'));
 $('bar1').appendChild($('undo').parentElement);
-const palToggle=on=>{document.body.classList.toggle('pal-open',on);$('addComp').setAttribute('aria-pressed',String(on));if(on){buildPal();thumbs()}requestAnimationFrame(()=>{if(view=='3d')render3d();else update()})};
-$('addComp').onclick=()=>palToggle(!document.body.classList.contains('pal-open'));$('palX').onclick=()=>palToggle(false);
+// layers above the selected one: shown (default) or hidden in 3D and axonometry
+$('lrUp').onclick=()=>{upHid=!upHid;$('lrUp').setAttribute('aria-pressed',String(!upHid));if(view=='3d')build3d();else if(view=='axo')drawAxo()};
+// the component list is always open on the left
+const palToggle=on=>{document.body.classList.toggle('pal-open',on);if(on){buildPal();thumbs()}requestAnimationFrame(()=>{if(view=='3d')render3d();else update()})};
+palToggle(true);
 $('edX').onclick=()=>select(null);
-$('addLay').onclick=()=>{push();P.layers[P.cur]=pickL(P);const top=P.layers[P.layers.length-1],nl=JSON.parse(JSON.stringify(top));nl.mods=[];nl.board=false;nl.slot=false;nl.gap=25;P.layers.push(nl);Object.assign(P,JSON.parse(JSON.stringify(nl)));P.cur=P.layers.length-1;sel=null;syncPanel();selO={t:'plate'};openEd();update()};
+$('addLay').onclick=()=>{push();P.layers[P.cur]=pickL(P);const top=P.layers[P.layers.length-1],nl=JSON.parse(JSON.stringify(top));nl.mods=[];nl.board=false;nl.fori=[];nl.gap=25;P.layers.push(nl);Object.assign(P,JSON.parse(JSON.stringify(nl)));P.cur=P.layers.length-1;sel=null;syncPanel();selO={t:'plate'};openEd();update()};
 $('ed2d').onclick=()=>$('v2d').click();
 $('edDel').onclick=()=>{$('delLay').click();selO=null;closeEd()};
 $('edGap').onchange=()=>{push();P.gap=+$('edGap').value;update()};
@@ -1118,12 +1328,19 @@ $('edMod').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.k){const k=b.dataset.k,c=b.dataset.c;edMod(m=>{m[k]=c});return}
  if(b.id=='mvExp'){MVE=!MVE;b.setAttribute('aria-pressed',String(MVE));b.textContent=MVE?'Chiudi':'Esplodi';mvLoop();return}
  if(b.id=='edAll'){const m=P.mods[selO.i];push();P.layers[P.cur]=pickL(P);P.layers.forEach(l=>(l.mods||[]).forEach(x=>{x.body=m.body;x.acc=m.acc}));P.mods.forEach(x=>{x.body=m.body;x.acc=m.acc});update();renderEd();return}
+ if(b.id=='edRot'){edMod(m=>{m.rot=m.rot?0:1});return}
  if(b.id=='edDup'){const m=P.mods[selO.i];push();const n=JSON.parse(JSON.stringify(m)),sp=fitSnap(P,m.t,null,[m.x+70,m.y]);n.x=sp[0];n.y=sp[1];P.mods.push(n);selO={t:'mod',i:P.mods.length-1};update();renderEd();return}
  if(b.id=='edRm'){push();P.mods.splice(selO.i,1);selO=null;closeEd();update();return}});
-$('edMod').addEventListener('change',e=>{if(e.target.id=='edLab'){const v=e.target.value.trim().toUpperCase();edMod(m=>{m.lab=v||undefined})}if(e.target.id=='edMount')edMod(m=>{m.mount=e.target.value})});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!cy&&!drag){if(document.body.classList.contains('ed-open'))select(null);else if(document.body.classList.contains('pal-open'))palToggle(false)}});
+$('edMod').addEventListener('change',e=>{if(e.target.id=='edMount')edMod(m=>{m.mount=e.target.value})});
+// Delete / Backspace removes the selected component or added hole (not while typing in a field)
+document.addEventListener('keydown',e=>{if(e.key!='Delete'&&e.key!='Backspace')return;if(cy||drag||(e.target.closest&&e.target.closest('input,select,textarea')))return;
+ if(selF!=null&&P.fori&&P.fori[selF]){e.preventDefault();push();P.fori.splice(selF,1);selF=null;foroUI();update();return}
+ if(view=='2d'&&pane2d()=='vert'){e.preventDefault();delVert();return}
+ if(selO&&selO.t=='mod'&&P.mods[selO.i]){e.preventDefault();ctxClose();push();P.mods.splice(selO.i,1);selO=null;closeEd();update()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!cy&&!drag){if(document.body.classList.contains('ed-open'))select(null);}});
 $('copy2').onclick=async()=>{try{await navigator.clipboard.writeText(exportSvg());$('copy2').textContent='Copiato'}catch(e){$('copy2').textContent='Copia non riuscita'}setTimeout(()=>$('copy2').textContent='Copia SVG',2200)};
-$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportSvg()],{type:'image/svg+xml'}));a.download='basetta-piano-'+(P.cur+1)+'.svg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dl').onclick=()=>download('basetta-piano-'+(P.cur+1)+'.svg',exportSvg());
+$('dlAll').onclick=()=>{const n=stack(P).length;download(n>1?`basette-${n}-piani.svg`:'basetta.svg',exportAll())};
 window.__gen={get P(){return P},get selO(){return selO},get ST(){return ST},pickHit,fitList};   // read-only, for automated tests
 loadInv();
 if(window.THREE){$('v3d').click();if(!R)$('vax').click()}else $('vax').click();

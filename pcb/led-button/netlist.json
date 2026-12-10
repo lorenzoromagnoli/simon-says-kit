@@ -2,7 +2,7 @@
  "_": "Simon LED button v0.2: 3 Grove TH (Seeed 110990030) on the back, KMR2 switch in the centre, 4 WS2812B. Grove pinout: 1 SIG, 2 NC, 3 VCC, 4 GND.",
  "parts": {
   "J1": {
-   "value": "Grove LED IN",
+   "value": "LED IN",
    "pins": {
     "1": "DIN",
     "2": "",
@@ -20,7 +20,7 @@
    }
   },
   "J3": {
-   "value": "Grove LED OUT",
+   "value": "LED OUT",
    "pins": {
     "1": "DOUT",
     "2": "",
